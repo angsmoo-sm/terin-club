@@ -120,7 +120,7 @@
 
           <div class="flex items-center gap-1 shrink-0">
             <button onclick="changeMonth(-1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-emerald-50 text-slate-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-slate-200 transition text-xs sm:text-sm">◀</button>
-            <button onclick="goToday()" class="px-2.5 h-8 sm:h-10 bg-white hover:bg-emerald-50 text-emerald-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-emerald-200 transition text-[11px] sm:text-xs">오늘</button>
+            <button onclick="goToday()" class="px-2.5 h-8 sm:h-10 bg-white hover:bg-emerald-50 text-emerald-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-slate-200 transition text-[11px] sm:text-xs">오늘</button>
             <button onclick="changeMonth(1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-emerald-50 text-slate-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-slate-200 transition text-xs sm:text-sm">▶</button>
           </div>
         </div>
@@ -212,8 +212,8 @@
         <h3 class="text-base font-black text-slate-900">🔒 관리자 인증</h3>
         <button onclick="closeAdminAuthModal()" class="text-slate-600 hover:text-slate-900 font-bold text-sm">✕</button>
       </div>
-      <p class="text-xs text-slate-700 font-medium">일정 등록 및 전체 명단 관리를 위해 관리자 비밀번호를 입력하세요.</p>
-      <input type="password" id="adminPasswordInput" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') submitAdminAuth()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+      <p class="text-xs text-slate-700 font-medium">관리자 비밀번호 4자리를 입력하면 바로 진입합니다.</p>
+      <input type="text" id="adminPasswordInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="숫자 4자리 입력" oninput="handleAdminPinInput(this)" onkeydown="if(event.key==='Enter') submitAdminAuth()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-center tracking-widest text-base text-slate-900 font-black outline-none focus:ring-2 focus:ring-indigo-500">
       <div class="flex gap-2 pt-1">
         <button onclick="closeAdminAuthModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs transition">취소</button>
         <button onclick="submitAdminAuth()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs transition">확인</button>
@@ -329,7 +329,7 @@
     // 설정 및 Firebase Realtime Database URL
     // ==========================================
     const DB_BASE_URL = "https://terin-club-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const ADMIN_PW = "1986"; // 관리자 비밀번호
+    const ADMIN_PW = "1986"; // 관리자 비밀번호 (4자리)
     const STORAGE_CLIENT_ID_KEY = "terin_club_client_id_v1";
 
     let isAdminMode = false;
@@ -505,9 +505,10 @@
         refreshAll();
         if (activeModalDateStr) renderDetailModalContent();
       } else {
-        document.getElementById('adminPasswordInput').value = '';
+        const input = document.getElementById('adminPasswordInput');
+        input.value = '';
         document.getElementById('adminAuthModal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 50);
+        setTimeout(() => input.focus(), 50);
       }
     }
 
@@ -515,16 +516,35 @@
       document.getElementById('adminAuthModal').classList.add('hidden');
     }
 
+    function handleAdminPinInput(input) {
+      const digitsOnly = input.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (input.value !== digitsOnly) {
+        input.value = digitsOnly;
+      }
+      if (digitsOnly.length === 4) {
+        verifyAdminPassword(digitsOnly, true);
+      }
+    }
+
     function submitAdminAuth() {
-      const pw = document.getElementById('adminPasswordInput').value;
+      const pw = document.getElementById('adminPasswordInput').value.replace(/[^0-9]/g, '');
+      verifyAdminPassword(pw, false);
+    }
+
+    function verifyAdminPassword(pw, isAutoSubmit) {
       if (pw === ADMIN_PW) {
         isAdminMode = true;
         closeAdminAuthModal();
         updateAdminUI();
         refreshAll();
         if (activeModalDateStr) renderDetailModalContent();
-      } else {
+      } else if (isAutoSubmit) {
         alert('비밀번호가 일치하지 않습니다.');
+        const input = document.getElementById('adminPasswordInput');
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+      } else {
+        alert('비밀번호 4자리를 정확히 입력해 주세요.');
       }
     }
 
@@ -709,7 +729,6 @@
         return {
           label: '오전',
           bg: 'bg-slate-100 hover:bg-slate-200/80 text-slate-900',
-          dot: 'bg-cyan-500',
           pill: 'bg-cyan-700 text-white',
           timeColor: 'text-cyan-800'
         };
@@ -718,7 +737,6 @@
         return {
           label: '오후',
           bg: 'bg-slate-100 hover:bg-slate-200/80 text-slate-900',
-          dot: 'bg-orange-500',
           pill: 'bg-orange-700 text-white',
           timeColor: 'text-orange-800'
         };
@@ -726,7 +744,6 @@
       return {
         label: '야간',
         bg: 'bg-slate-100 hover:bg-slate-200/80 text-slate-900',
-        dot: 'bg-violet-500',
         pill: 'bg-violet-700 text-white',
         timeColor: 'text-violet-800'
       };
@@ -802,22 +819,18 @@
           const mobileCompact = formatMobileCompactLabel(evt);
 
           eventsHTML += `<div class="${style.bg} px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] leading-tight font-extrabold truncate transition">
-            <div class="sm:hidden flex items-center gap-1 truncate">
-              <span class="w-1.5 h-1.5 rounded-full ${style.dot} shrink-0"></span>
-              <span class="font-black ${style.timeColor} truncate">${escapeHtml(mobileCompact)}</span>
+            <div class="sm:hidden truncate">
+              <span class="font-black ${style.timeColor}">${escapeHtml(mobileCompact)}</span>
             </div>
             <div class="hidden sm:flex items-center justify-between gap-1">
-              <span class="flex items-center gap-1.5 truncate">
-                <span class="w-2 h-2 rounded-full ${style.dot} shrink-0"></span>
-                <span class="truncate"><span class="font-black ${style.timeColor}">${escapeHtml(hourLabel)}</span> <span class="text-slate-500 font-bold">/</span> <span class="text-slate-900 font-black">${escapeHtml(courtText)}</span></span>
-              </span>
+              <span class="truncate"><span class="font-black ${style.timeColor}">${escapeHtml(hourLabel)}</span> <span class="text-slate-500 font-bold">/</span> <span class="text-slate-900 font-black">${escapeHtml(courtText)}</span></span>
               <span class="shrink-0 text-[10px] font-bold text-slate-700">${countText}</span>
             </div>
           </div>`;
         });
 
         if (dayEvents.length > 2) {
-          eventsHTML += `<div class="text-[9px] sm:text-[10px] font-bold text-slate-600 pl-1">+${dayEvents.length - 2}개 더보기</div>`;
+          eventsHTML += `<div class="text-[9px] sm:text-[10px] font-bold text-slate-600 pl-0.5">+${dayEvents.length - 2}개 더보기</div>`;
         }
         eventsHTML += `</div>`;
 
@@ -970,10 +983,21 @@
           아직 참가 신청자가 없습니다. 첫 번째로 신청해 보세요! 🎾
         </div>`;
       } else {
-        const inlineNames = evt.attendees.map(att => escapeHtml(att.name)).join(', ');
+        const itemsHtml = evt.attendees.map(att => {
+          const canManage = isAdminMode || (att.ownerId && att.ownerId === clientOwnerId);
+          return `
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+              <span class="font-extrabold text-xs text-slate-950">${escapeHtml(att.name)}</span>
+              ${canManage ? `
+                <button type="button" onclick="editAttendeeName('${evt.id}', '${att.id}')" class="px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-950 text-[10px] font-black transition">수정</button>
+                <button type="button" onclick="removeAttendee('${evt.id}', '${att.id}')" class="px-1.5 py-0.5 rounded-md bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-[10px] font-black transition">취소</button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
         attendeesListHtml = `
-          <div class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <p class="font-extrabold text-xs sm:text-sm text-slate-950 leading-relaxed">${inlineNames}</p>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap gap-1.5">
+            ${itemsHtml}
           </div>
         `;
       }
@@ -1018,7 +1042,7 @@
               <input type="text" id="joinNameInput" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-indigo-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
               <button onclick="joinEvent('${evt.id}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs sm:text-sm transition shrink-0 shadow-xs">신청</button>
             </div>
-            <p class="text-[10px] text-slate-600 font-medium">• 본인이 입력한 신청 내역만 수정·취소할 수 있습니다.</p>
+            <p class="text-[10px] text-slate-600 font-medium">• 본인이 입력한 신청 내역 옆의 수정·취소 버튼으로 바로 변경할 수 있습니다.</p>
           `}
         </div>
       `;
