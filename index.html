@@ -206,18 +206,14 @@
   </div>
 
   <!-- [모달 1] 관리자 비밀번호 입력 모달 -->
-  <div id="adminAuthModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+  <div id="adminAuthModal" onclick="if(event.target===this) closeAdminAuthModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-slate-200 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <h3 class="text-base font-black text-slate-900">🔒 관리자 인증</h3>
-        <button onclick="closeAdminAuthModal()" class="text-slate-600 hover:text-slate-900 font-bold text-sm">✕</button>
+        <button type="button" onclick="closeAdminAuthModal()" aria-label="닫기" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center transition">✕</button>
       </div>
       <p class="text-xs text-slate-700 font-medium">관리자 비밀번호 4자리를 입력하면 바로 진입합니다.</p>
-      <input type="text" id="adminPasswordInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="숫자 4자리 입력" oninput="handleAdminPinInput(this)" onkeydown="if(event.key==='Enter') submitAdminAuth()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-center tracking-widest text-base text-slate-900 font-black outline-none focus:ring-2 focus:ring-indigo-500">
-      <div class="flex gap-2 pt-1">
-        <button onclick="closeAdminAuthModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs transition">취소</button>
-        <button onclick="submitAdminAuth()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs transition">확인</button>
-      </div>
+      <input type="text" id="adminPasswordInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="숫자 4자리 입력" oninput="handleAdminPinInput(this)" class="w-full px-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-center tracking-widest text-base text-slate-900 font-black outline-none focus:ring-2 focus:ring-indigo-500">
     </div>
   </div>
 
@@ -430,7 +426,8 @@
     function formatMobileCompactLabel(evt) {
       const hourPart = formatDisplayTime(evt.time).split(':')[0];
       if (evt.capacity > 0) {
-        return `${hourPart}/${evt.capacity}`;
+        const remaining = Math.max(0, evt.capacity - evt.attendees.length);
+        return `${hourPart}/${remaining}`;
       }
       return `${hourPart}/${evt.attendees.length}`;
     }
@@ -528,29 +525,22 @@
         input.value = digitsOnly;
       }
       if (digitsOnly.length === 4) {
-        verifyAdminPassword(digitsOnly, true);
+        verifyAdminPassword(digitsOnly);
       }
     }
 
-    function submitAdminAuth() {
-      const pw = document.getElementById('adminPasswordInput').value.replace(/[^0-9]/g, '');
-      verifyAdminPassword(pw, false);
-    }
-
-    function verifyAdminPassword(pw, isAutoSubmit) {
+    function verifyAdminPassword(pw) {
       if (pw === ADMIN_PW) {
         isAdminMode = true;
         closeAdminAuthModal();
         updateAdminUI();
         refreshAll();
         if (activeModalDateStr) renderDetailModalContent();
-      } else if (isAutoSubmit) {
+      } else {
         alert('비밀번호가 일치하지 않습니다.');
         const input = document.getElementById('adminPasswordInput');
         input.value = '';
         setTimeout(() => input.focus(), 50);
-      } else {
-        alert('비밀번호 4자리를 정확히 입력해 주세요.');
       }
     }
 
@@ -964,7 +954,7 @@
 
       footerEl.innerHTML = `
         ${showModifyButton ? `
-          <button type="button" onclick="openInlineEditPanel('${evt.id}')" class="flex-1 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-black rounded-xl text-xs sm:text-sm border border-amber-300 transition shadow-2xs">수정 취소</button>
+          <button type="button" onclick="openInlineEditPanel('${evt.id}')" class="flex-1 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-black rounded-xl text-xs sm:text-sm border border-amber-300 transition shadow-2xs">수정 or 신청 취소</button>
         ` : ''}
         <button type="button" onclick="closeDetailModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-xs">닫기</button>
       `;
@@ -1061,8 +1051,9 @@
       }
 
       const manageable = getManageableAttendees(evt);
+      const isEditingThisEvent = Boolean(editingAttendeeTarget && editingAttendeeTarget.evtId === evt.id && manageable.length > 0);
       let inlineEditBoxHtml = '';
-      if (editingAttendeeTarget && editingAttendeeTarget.evtId === evt.id && manageable.length > 0) {
+      if (isEditingThisEvent) {
         const targetAtt = manageable.find(a => a.id === editingAttendeeTarget.attId) || manageable[0];
         editingAttendeeTarget = { evtId: evt.id, attId: targetAtt.id };
 
@@ -1078,7 +1069,7 @@
         inlineEditBoxHtml = `
           <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-black text-slate-900">✏️ 신청 내역 수정 / 취소</span>
+              <span class="text-xs font-black text-slate-900">✏️ 수정 or 신청 취소</span>
               <button type="button" onclick="cancelInlineEditMode()" class="text-[11px] font-bold text-slate-600 hover:text-slate-900">돌아가기</button>
             </div>
             ${selectorHtml}
@@ -1090,6 +1081,23 @@
           </div>
         `;
       }
+
+      const joinSectionHtml = isEditingThisEvent ? '' : `
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <label class="block text-xs font-black text-slate-900">✍️ 참가 신청 (이름 또는 닉네임 입력)</label>
+          ${isFull && !isAdminMode ? `
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-center">
+              정원이 마감되었습니다. (취소자가 생기면 신청 가능)
+            </div>
+          ` : `
+            <div class="flex gap-1.5">
+              <input type="text" id="joinNameInput" lang="ko" inputmode="text" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-indigo-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+              <button onclick="joinEvent('${evt.id}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs sm:text-sm transition shrink-0 shadow-xs">신청</button>
+            </div>
+            <p class="text-[10px] text-slate-600 font-medium">• 본인이 입력한 신청 내역이 있으면 아래 '수정 or 신청 취소' 버튼으로 변경할 수 있습니다.</p>
+          `}
+        </div>
+      `;
 
       bodyEl.innerHTML = `
         <!-- 일정 요약 카드 -->
@@ -1120,22 +1128,7 @@
         </div>
 
         ${inlineEditBoxHtml}
-
-        <!-- 참가 신청 입력 폼 -->
-        <div class="pt-2 border-t border-slate-200 space-y-2">
-          <label class="block text-xs font-black text-slate-900">✍️ 참가 신청 (이름 또는 닉네임 입력)</label>
-          ${isFull && !isAdminMode ? `
-            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-center">
-              정원이 마감되었습니다. (취소자가 생기면 신청 가능)
-            </div>
-          ` : `
-            <div class="flex gap-1.5">
-              <input type="text" id="joinNameInput" lang="ko" inputmode="text" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-indigo-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
-              <button onclick="joinEvent('${evt.id}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs sm:text-sm transition shrink-0 shadow-xs">신청</button>
-            </div>
-            <p class="text-[10px] text-slate-600 font-medium">• 본인이 입력한 신청 내역이 있으면 아래 '수정 취소' 버튼으로 변경할 수 있습니다.</p>
-          `}
-        </div>
+        ${joinSectionHtml}
       `;
 
       renderModalFooter(evt);
@@ -1237,8 +1230,6 @@
         alert('본인이 입력한 신청 내역만 취소할 수 있습니다.');
         return;
       }
-
-      if (!confirm(`'${att.name}'님의 참가 신청을 취소할까요?`)) return;
 
       try {
         isSubmitting = true;
