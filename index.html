@@ -232,14 +232,45 @@
       <input type="hidden" id="editEventIdInput" value="">
 
       <div class="space-y-3 text-xs sm:text-sm">
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block font-extrabold text-slate-800 mb-1">날짜 선택 *</label>
             <input type="date" id="formEventDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div>
-            <label class="block font-extrabold text-slate-800 mb-1">시작 시간 (기본 19시)</label>
-            <input type="time" id="formEventTime" value="19:00" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+            <label class="block font-extrabold text-slate-800 mb-1">시작 시간</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="formEventHour" aria-label="시작 시 (24시간제)" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="00">00시</option>
+                <option value="01">01시</option>
+                <option value="02">02시</option>
+                <option value="03">03시</option>
+                <option value="04">04시</option>
+                <option value="05">05시</option>
+                <option value="06">06시</option>
+                <option value="07">07시</option>
+                <option value="08">08시</option>
+                <option value="09">09시</option>
+                <option value="10">10시</option>
+                <option value="11">11시</option>
+                <option value="12">12시</option>
+                <option value="13">13시</option>
+                <option value="14">14시</option>
+                <option value="15">15시</option>
+                <option value="16">16시</option>
+                <option value="17">17시</option>
+                <option value="18">18시</option>
+                <option value="19" selected>19시</option>
+                <option value="20">20시</option>
+                <option value="21">21시</option>
+                <option value="22">22시</option>
+                <option value="23">23시</option>
+              </select>
+              <select id="formEventMinute" aria-label="시작 분" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="00" selected>00분</option>
+                <option value="30">30분</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -361,6 +392,21 @@
 
     function getEventCourtLabel(evt) {
       return (evt.court || evt.title || '코트 미정').trim();
+    }
+
+    function setTimePickerValue(timeStr) {
+      const raw = (timeStr || '19:00').trim();
+      const [hPart, mPart] = raw.split(':');
+      const hourVal = String(parseInt(hPart || '19', 10) || 0).padStart(2, '0');
+      const minVal = mPart === '30' ? '30' : '00';
+      document.getElementById('formEventHour').value = hourVal;
+      document.getElementById('formEventMinute').value = minVal;
+    }
+
+    function getTimePickerValue() {
+      const hourVal = document.getElementById('formEventHour').value || '19';
+      const minVal = document.getElementById('formEventMinute').value || '00';
+      return `${hourVal}:${minVal}`;
     }
 
     function formatDisplayTime(timeStr) {
@@ -513,7 +559,7 @@
       document.getElementById('eventFormModalTitle').innerText = '➕ 테린선수촌 새 일정 등록';
       document.getElementById('editEventIdInput').value = '';
       document.getElementById('formEventDate').value = defaultDate;
-      document.getElementById('formEventTime').value = '19:00';
+      setTimePickerValue('19:00');
       document.getElementById('formEventCourt').value = '';
       document.getElementById('formEventHost').value = '';
       document.getElementById('formEventCapacity').value = '4';
@@ -531,7 +577,7 @@
       document.getElementById('eventFormModalTitle').innerText = '✏️ 모임 일정 수정';
       document.getElementById('editEventIdInput').value = evt.id;
       document.getElementById('formEventDate').value = evt.date;
-      document.getElementById('formEventTime').value = evt.time || '19:00';
+      setTimePickerValue(evt.time || '19:00');
       document.getElementById('formEventCourt').value = getEventCourtLabel(evt);
       document.getElementById('formEventHost').value = evt.host || '';
       document.getElementById('formEventCapacity').value = String(evt.capacity ?? 4);
@@ -547,7 +593,7 @@
       if (!isAdminMode || isSubmitting) return;
       const editId = document.getElementById('editEventIdInput').value;
       const date = document.getElementById('formEventDate').value;
-      const time = document.getElementById('formEventTime').value || '19:00';
+      const time = getTimePickerValue();
       const court = document.getElementById('formEventCourt').value.trim();
       const host = document.getElementById('formEventHost').value.trim();
       const rawCapacity = document.getElementById('formEventCapacity').value;
@@ -662,24 +708,27 @@
       if (hour < 12) {
         return {
           label: '오전',
-          bg: 'bg-sky-50 border border-sky-300 text-sky-950',
-          pill: 'bg-sky-600 text-white',
-          timeColor: 'text-sky-800'
+          bg: 'bg-slate-100 hover:bg-slate-200/80 text-slate-900',
+          dot: 'bg-cyan-500',
+          pill: 'bg-cyan-700 text-white',
+          timeColor: 'text-cyan-800'
         };
       }
       if (hour < 18) {
         return {
           label: '오후',
-          bg: 'bg-amber-50 border border-amber-300 text-amber-950',
-          pill: 'bg-amber-600 text-white',
-          timeColor: 'text-amber-800'
+          bg: 'bg-slate-100 hover:bg-slate-200/80 text-slate-900',
+          dot: 'bg-orange-500',
+          pill: 'bg-orange-700 text-white',
+          timeColor: 'text-orange-800'
         };
       }
       return {
         label: '야간',
-        bg: 'bg-indigo-50 border border-indigo-300 text-indigo-950',
-        pill: 'bg-indigo-600 text-white',
-        timeColor: 'text-indigo-800'
+        bg: 'bg-slate-100 hover:bg-slate-200/80 text-slate-900',
+        dot: 'bg-violet-500',
+        pill: 'bg-violet-700 text-white',
+        timeColor: 'text-violet-800'
       };
     }
 
@@ -721,12 +770,14 @@
         const dayCell = document.createElement('div');
         const isToday = dateStr === todayStr;
         const dayOfWeek = new Date(y, m - 1, d).getDay();
-        const numColor = dayOfWeek === 0 ? 'text-rose-600' : dayOfWeek === 6 ? 'text-blue-700' : 'text-slate-900';
+        const numColor = isToday
+          ? 'text-slate-950 underline decoration-2 underline-offset-2'
+          : (dayOfWeek === 0 ? 'text-rose-600' : dayOfWeek === 6 ? 'text-blue-700' : 'text-slate-900');
 
         const hasEvents = dayEvents.length > 0;
         const clickable = hasEvents || isAdminMode;
 
-        dayCell.className = `calendar-day-box ${isToday ? 'border-2 border-indigo-500 bg-indigo-50/40 ring-1 ring-indigo-200' : 'border border-slate-200 bg-white'} p-1 sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left shadow-2xs transition overflow-hidden space-y-1 ${clickable ? 'cursor-pointer hover:border-indigo-400 hover:bg-slate-50' : ''}`;
+        dayCell.className = `calendar-day-box ${isToday ? 'border-2 border-slate-700 bg-slate-50/60' : 'border border-slate-200 bg-white'} p-1 sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left shadow-2xs transition overflow-hidden space-y-1 ${clickable ? 'cursor-pointer hover:bg-slate-50' : ''}`;
 
         if (clickable) {
           dayCell.onclick = () => {
@@ -738,8 +789,8 @@
           };
         }
 
-        let cellHTML = `<div class="flex items-center justify-between">
-          <span class="font-black text-[11px] sm:text-sm ${isToday ? 'bg-indigo-600 text-white w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] sm:text-xs shadow-2xs' : numColor}">${d}</span>
+        let cellHTML = `<div class="flex items-center justify-between leading-none">
+          <span class="font-black text-[11px] sm:text-sm ${numColor}">${d}</span>
         </div>`;
 
         let eventsHTML = `<div class="space-y-0.5 sm:space-y-1 w-full flex flex-col overflow-hidden">`;
@@ -750,17 +801,23 @@
           const hourLabel = formatHourLabel(evt.time);
           const mobileCompact = formatMobileCompactLabel(evt);
 
-          eventsHTML += `<div class="${style.bg} px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] leading-tight font-extrabold truncate shadow-2xs">
-            <span class="sm:hidden font-black ${style.timeColor} block truncate">${escapeHtml(mobileCompact)}</span>
+          eventsHTML += `<div class="${style.bg} px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] leading-tight font-extrabold truncate transition">
+            <div class="sm:hidden flex items-center gap-1 truncate">
+              <span class="w-1.5 h-1.5 rounded-full ${style.dot} shrink-0"></span>
+              <span class="font-black ${style.timeColor} truncate">${escapeHtml(mobileCompact)}</span>
+            </div>
             <div class="hidden sm:flex items-center justify-between gap-1">
-              <span class="truncate"><span class="font-black ${style.timeColor}">${escapeHtml(hourLabel)}</span> <span class="text-slate-600 font-bold">/</span> <span class="text-slate-900 font-black">${escapeHtml(courtText)}</span></span>
-              <span class="shrink-0 text-[10px] font-black bg-white/90 text-slate-800 px-1 rounded border border-slate-200">${countText}</span>
+              <span class="flex items-center gap-1.5 truncate">
+                <span class="w-2 h-2 rounded-full ${style.dot} shrink-0"></span>
+                <span class="truncate"><span class="font-black ${style.timeColor}">${escapeHtml(hourLabel)}</span> <span class="text-slate-500 font-bold">/</span> <span class="text-slate-900 font-black">${escapeHtml(courtText)}</span></span>
+              </span>
+              <span class="shrink-0 text-[10px] font-bold text-slate-700">${countText}</span>
             </div>
           </div>`;
         });
 
         if (dayEvents.length > 2) {
-          eventsHTML += `<div class="text-[9px] sm:text-[10px] font-black text-indigo-700 pl-0.5">+${dayEvents.length - 2}개 더보기</div>`;
+          eventsHTML += `<div class="text-[9px] sm:text-[10px] font-bold text-slate-600 pl-1">+${dayEvents.length - 2}개 더보기</div>`;
         }
         eventsHTML += `</div>`;
 
@@ -810,25 +867,25 @@
 
         const item = document.createElement('div');
         item.onclick = () => openDetailModal(evt.date, evt.id);
-        item.className = `p-3 sm:p-4 bg-white hover:bg-slate-50 ${isToday ? 'border-2 border-indigo-500 ring-1 ring-indigo-200' : 'border border-slate-200'} rounded-xl sm:rounded-2xl flex items-center justify-between gap-3 transition cursor-pointer shadow-2xs`;
+        item.className = `p-3 sm:p-4 bg-white hover:bg-slate-50 ${isToday ? 'border-2 border-slate-700' : 'border border-slate-200'} rounded-xl sm:rounded-2xl flex items-center justify-between gap-3 transition cursor-pointer shadow-2xs`;
 
         item.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center text-slate-900 shrink-0">
-              <span class="text-[9px] font-extrabold text-indigo-700">${weekDays[dateObj.getDay()]}</span>
+              <span class="text-[9px] font-extrabold text-slate-600">${weekDays[dateObj.getDay()]}</span>
               <span class="text-sm sm:text-base font-black text-slate-900 leading-none">${dateObj.getDate()}</span>
             </div>
             <div class="space-y-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="inline-block px-2 py-0.5 ${style.pill} rounded-md text-[10px] sm:text-xs font-black">${escapeHtml(hourLabel)}</span>
                 ${evt.host ? `<span class="inline-block px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md text-[10px] sm:text-xs font-bold">방장: ${escapeHtml(evt.host)}</span>` : ''}
-                <span class="inline-block px-2 py-0.5 bg-amber-100 text-amber-950 rounded-md text-[10px] sm:text-xs font-extrabold">${countLabel}</span>
+                <span class="inline-block px-2 py-0.5 bg-slate-100 text-slate-900 rounded-md text-[10px] sm:text-xs font-extrabold">${countLabel}</span>
               </div>
               <p class="font-black text-xs sm:text-base text-slate-950 truncate">${escapeHtml(courtText)}</p>
               <p class="text-[11px] text-slate-700 font-medium truncate">참가자: ${escapeHtml(namesPreview)}</p>
             </div>
           </div>
-          <span class="px-3 py-1.5 bg-indigo-600 text-white font-black rounded-xl text-[11px] sm:text-xs shrink-0">신청하기</span>
+          <span class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-black rounded-xl text-[11px] sm:text-xs shrink-0">신청하기</span>
         `;
         listWrapper.appendChild(item);
       });
@@ -914,35 +971,16 @@
         </div>`;
       } else {
         const inlineNames = evt.attendees.map(att => escapeHtml(att.name)).join(', ');
-        const manageableAtts = evt.attendees.filter(att => att.ownerId === clientOwnerId || isAdminMode);
-
-        let manageChipsHtml = '';
-        if (manageableAtts.length > 0) {
-          manageChipsHtml = `<div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-200/80">`;
-          manageableAtts.forEach(att => {
-            const isMine = att.ownerId === clientOwnerId;
-            manageChipsHtml += `
-              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold ${isMine ? 'bg-indigo-100/80 text-indigo-950 border border-indigo-200' : 'bg-white text-slate-800 border border-slate-200'}">
-                <span>${escapeHtml(att.name)}</span>
-                <button onclick="editAttendeeName('${evt.id}', '${att.id}')" class="px-1 py-0.2 rounded bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 text-[10px]">수정</button>
-                <button onclick="removeAttendee('${evt.id}', '${att.id}')" class="px-1 py-0.2 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px]">취소</button>
-              </span>
-            `;
-          });
-          manageChipsHtml += `</div>`;
-        }
-
         attendeesListHtml = `
-          <div class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
             <p class="font-extrabold text-xs sm:text-sm text-slate-950 leading-relaxed">${inlineNames}</p>
-            ${manageChipsHtml}
           </div>
         `;
       }
 
       bodyEl.innerHTML = `
         <!-- 일정 요약 카드 -->
-        <div class="p-3.5 rounded-2xl ${style.bg} space-y-1.5">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="px-2 py-0.5 ${style.pill} rounded-md text-xs font-black">${escapeHtml(hourLabel)}</span>
