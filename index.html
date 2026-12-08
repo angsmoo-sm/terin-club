@@ -67,7 +67,7 @@
             <span id="syncStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-lime-300 text-emerald-950 shadow-xs shrink-0">🟢 실시간 연동</span>
             <span id="adminBadge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-amber-300 text-amber-950 shadow-xs shrink-0">👑 관리자 ON</span>
           </div>
-          <p class="text-[10px] sm:text-sm text-emerald-50 mt-0.5 font-semibold truncate">일정을 선택해 기존 참가자를 확인하고 자유롭게 신청하세요!</p>
+          <p class="text-[11px] sm:text-sm text-emerald-50 mt-0.5 font-semibold truncate">일정 선택 후 참가신청!</p>
         </div>
       </div>
 
@@ -207,23 +207,23 @@
 
   <!-- [모달 1] 관리자 비밀번호 입력 모달 -->
   <div id="adminAuthModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-emerald-100 space-y-3">
+    <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-slate-200 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <h3 class="text-base font-black text-slate-900">🔒 관리자 인증</h3>
         <button onclick="closeAdminAuthModal()" class="text-slate-600 hover:text-slate-900 font-bold text-sm">✕</button>
       </div>
       <p class="text-xs text-slate-700 font-medium">일정 등록 및 전체 명단 관리를 위해 관리자 비밀번호를 입력하세요.</p>
-      <input type="password" id="adminPasswordInput" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') submitAdminAuth()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+      <input type="password" id="adminPasswordInput" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') submitAdminAuth()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
       <div class="flex gap-2 pt-1">
         <button onclick="closeAdminAuthModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs transition">취소</button>
-        <button onclick="submitAdminAuth()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs btn-3d-primary transition">확인</button>
+        <button onclick="submitAdminAuth()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs transition">확인</button>
       </div>
     </div>
   </div>
 
   <!-- [모달 2] 관리자 일정 등록/수정 모달 (코트 정보 중심) -->
   <div id="eventFormModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-5 max-w-md w-full shadow-2xl border border-emerald-100 space-y-3.5">
+    <div class="bg-white rounded-3xl p-5 max-w-md w-full shadow-2xl border border-slate-200 space-y-3.5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <h3 id="eventFormModalTitle" class="text-base sm:text-lg font-black text-slate-900">➕ 테린선수촌 새 일정 등록</h3>
         <button onclick="closeEventFormModal()" class="text-slate-600 hover:text-slate-900 font-bold text-sm">✕</button>
@@ -235,50 +235,50 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-extrabold text-slate-800 mb-1">날짜 선택 *</label>
-            <input type="date" id="formEventDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+            <input type="date" id="formEventDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div>
             <label class="block font-extrabold text-slate-800 mb-1">시작 시간 (기본 19시)</label>
-            <input type="time" id="formEventTime" value="19:00" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+            <input type="time" id="formEventTime" value="19:00" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
 
         <div>
           <label class="block font-extrabold text-slate-800 mb-1">코트 정보 *</label>
-          <input type="text" id="formEventCourt" placeholder="예: 1번 코트 / 금반 1~2코트" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+          <input type="text" id="formEventCourt" placeholder="예: 7,8코트 / 금반 1~2코트" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
 
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-extrabold text-slate-800 mb-1">방장 / 예약자 (선택)</label>
-            <input type="text" id="formEventHost" placeholder="예: 테린이" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+            <input type="text" id="formEventHost" placeholder="예: 테린이" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div>
             <label class="block font-extrabold text-slate-800 mb-1">모집 인원 (기본 4명)</label>
-            <input type="number" id="formEventCapacity" min="0" value="4" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-500">
+            <input type="number" id="formEventCapacity" min="0" value="4" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
 
         <div>
           <label class="block font-extrabold text-slate-800 mb-1">공지 메모 (선택)</label>
-          <input type="text" id="formEventNote" placeholder="예: 캔볼 지참, 초보 환영" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium outline-none focus:ring-2 focus:ring-emerald-500">
+          <input type="text" id="formEventNote" placeholder="예: 캔볼 지참, 초보 환영" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
       </div>
 
       <div class="flex gap-2 pt-2">
         <button onclick="closeEventFormModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs sm:text-sm transition">취소</button>
-        <button onclick="submitEventForm()" id="btnSubmitEventForm" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs sm:text-sm btn-3d-primary transition">저장하기</button>
+        <button onclick="submitEventForm()" id="btnSubmitEventForm" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs sm:text-sm transition">저장하기</button>
       </div>
     </div>
   </div>
 
   <!-- [모달 3] 일정 선택 및 참가 신청 / 기존 참가자 확인 모달 -->
   <div id="eventDetailModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl border border-emerald-100 space-y-3.5 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2 shrink-0">
+    <div class="bg-white rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
         <div>
           <h3 id="modalDateTitle" class="text-base sm:text-lg font-black text-slate-900">날짜</h3>
-          <p class="text-[11px] text-emerald-800 font-bold">일정을 선택해 기존 참가자를 확인하고 신청하세요</p>
+          <p class="text-[11px] text-indigo-700 font-bold">일정 선택 후 참가신청!</p>
         </div>
         <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center">✕</button>
       </div>
@@ -370,6 +370,19 @@
         return parts[0];
       }
       return raw;
+    }
+
+    function formatHourLabel(timeStr) {
+      const t = formatDisplayTime(timeStr);
+      return t.includes(':') ? t : `${t}시`;
+    }
+
+    function formatMobileCompactLabel(evt) {
+      const hourPart = formatDisplayTime(evt.time).split(':')[0];
+      if (evt.capacity > 0) {
+        return `${hourPart}/${evt.capacity}`;
+      }
+      return `${hourPart}/${evt.attendees.length}`;
     }
 
     async function syncFromFirebase(forceRender = false) {
@@ -649,24 +662,24 @@
       if (hour < 12) {
         return {
           label: '오전',
-          bg: 'bg-sky-100 border-2 border-sky-400 text-sky-950',
-          pill: 'bg-sky-700 text-white',
-          timeColor: 'text-sky-900'
+          bg: 'bg-sky-50 border border-sky-300 text-sky-950',
+          pill: 'bg-sky-600 text-white',
+          timeColor: 'text-sky-800'
         };
       }
       if (hour < 18) {
         return {
           label: '오후',
-          bg: 'bg-amber-100 border-2 border-amber-400 text-amber-950',
-          pill: 'bg-amber-700 text-white',
-          timeColor: 'text-amber-900'
+          bg: 'bg-amber-50 border border-amber-300 text-amber-950',
+          pill: 'bg-amber-600 text-white',
+          timeColor: 'text-amber-800'
         };
       }
       return {
         label: '야간',
-        bg: 'bg-emerald-100 border-2 border-emerald-500 text-emerald-950',
-        pill: 'bg-emerald-700 text-white',
-        timeColor: 'text-emerald-900'
+        bg: 'bg-indigo-50 border border-indigo-300 text-indigo-950',
+        pill: 'bg-indigo-600 text-white',
+        timeColor: 'text-indigo-800'
       };
     }
 
@@ -708,12 +721,12 @@
         const dayCell = document.createElement('div');
         const isToday = dateStr === todayStr;
         const dayOfWeek = new Date(y, m - 1, d).getDay();
-        const numColor = dayOfWeek === 0 ? 'text-rose-600' : dayOfWeek === 6 ? 'text-blue-700' : 'text-indigo-950';
+        const numColor = dayOfWeek === 0 ? 'text-rose-600' : dayOfWeek === 6 ? 'text-blue-700' : 'text-slate-900';
 
         const hasEvents = dayEvents.length > 0;
         const clickable = hasEvents || isAdminMode;
 
-        dayCell.className = `calendar-day-box ${isToday ? 'border-2 border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-300' : 'border border-slate-200 bg-white'} p-1 sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left shadow-2xs transition overflow-hidden space-y-1 ${clickable ? 'cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/40' : ''}`;
+        dayCell.className = `calendar-day-box ${isToday ? 'border-2 border-indigo-500 bg-indigo-50/40 ring-1 ring-indigo-200' : 'border border-slate-200 bg-white'} p-1 sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left shadow-2xs transition overflow-hidden space-y-1 ${clickable ? 'cursor-pointer hover:border-indigo-400 hover:bg-slate-50' : ''}`;
 
         if (clickable) {
           dayCell.onclick = () => {
@@ -726,26 +739,28 @@
         }
 
         let cellHTML = `<div class="flex items-center justify-between">
-          <span class="font-black text-[11px] sm:text-sm ${isToday ? 'bg-emerald-700 text-white w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] sm:text-xs shadow-2xs' : numColor}">${d}</span>
+          <span class="font-black text-[11px] sm:text-sm ${isToday ? 'bg-indigo-600 text-white w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] sm:text-xs shadow-2xs' : numColor}">${d}</span>
         </div>`;
 
         let eventsHTML = `<div class="space-y-0.5 sm:space-y-1 w-full flex flex-col overflow-hidden">`;
         dayEvents.slice(0, 2).forEach(evt => {
           const style = getTimeBadgeStyle(evt.time);
-          const countText = evt.capacity > 0 ? `${evt.attendees.length}/${evt.capacity}` : `${evt.attendees.length}명`;
+          const countText = evt.capacity > 0 ? `${evt.attendees.length}/${evt.capacity}명` : `${evt.attendees.length}명`;
           const courtText = getEventCourtLabel(evt);
-          const timeText = formatDisplayTime(evt.time);
+          const hourLabel = formatHourLabel(evt.time);
+          const mobileCompact = formatMobileCompactLabel(evt);
 
-          eventsHTML += `<div class="${style.bg} px-1.5 py-0.5 rounded-md text-[9px] sm:text-[11px] leading-tight font-extrabold truncate shadow-2xs">
-            <div class="flex items-center justify-between gap-1">
-              <span class="truncate"><span class="font-black ${style.timeColor}">${escapeHtml(timeText)}</span> <span class="text-slate-950 font-black">${escapeHtml(courtText)}</span></span>
-              <span class="hidden sm:inline shrink-0 text-[10px] font-black bg-white/85 text-slate-900 px-1 rounded">${countText}</span>
+          eventsHTML += `<div class="${style.bg} px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] leading-tight font-extrabold truncate shadow-2xs">
+            <span class="sm:hidden font-black ${style.timeColor} block truncate">${escapeHtml(mobileCompact)}</span>
+            <div class="hidden sm:flex items-center justify-between gap-1">
+              <span class="truncate"><span class="font-black ${style.timeColor}">${escapeHtml(hourLabel)}</span> <span class="text-slate-600 font-bold">/</span> <span class="text-slate-900 font-black">${escapeHtml(courtText)}</span></span>
+              <span class="shrink-0 text-[10px] font-black bg-white/90 text-slate-800 px-1 rounded border border-slate-200">${countText}</span>
             </div>
           </div>`;
         });
 
         if (dayEvents.length > 2) {
-          eventsHTML += `<div class="text-[9px] sm:text-[10px] font-black text-emerald-800 pl-0.5">+${dayEvents.length - 2}개 더보기</div>`;
+          eventsHTML += `<div class="text-[9px] sm:text-[10px] font-black text-indigo-700 pl-0.5">+${dayEvents.length - 2}개 더보기</div>`;
         }
         eventsHTML += `</div>`;
 
@@ -788,32 +803,32 @@
         const style = getTimeBadgeStyle(evt.time);
         const countLabel = evt.capacity > 0 ? `${evt.attendees.length} / ${evt.capacity}명` : `${evt.attendees.length}명 신청`;
         const courtText = getEventCourtLabel(evt);
-        const timeText = formatDisplayTime(evt.time);
+        const hourLabel = formatHourLabel(evt.time);
         const namesPreview = evt.attendees.length > 0
           ? evt.attendees.map(a => a.name).join(', ')
           : '아직 신청자가 없습니다';
 
         const item = document.createElement('div');
         item.onclick = () => openDetailModal(evt.date, evt.id);
-        item.className = `p-3 sm:p-4 bg-white hover:bg-emerald-50/60 ${isToday ? 'border-2 border-emerald-600 ring-1 ring-emerald-200' : 'border border-emerald-200'} rounded-xl sm:rounded-2xl flex items-center justify-between gap-3 transition cursor-pointer shadow-2xs`;
+        item.className = `p-3 sm:p-4 bg-white hover:bg-slate-50 ${isToday ? 'border-2 border-indigo-500 ring-1 ring-indigo-200' : 'border border-slate-200'} rounded-xl sm:rounded-2xl flex items-center justify-between gap-3 transition cursor-pointer shadow-2xs`;
 
         item.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col items-center justify-center text-slate-900 shrink-0">
-              <span class="text-[9px] font-extrabold text-emerald-800">${weekDays[dateObj.getDay()]}</span>
-              <span class="text-sm sm:text-base font-black text-indigo-950 leading-none">${dateObj.getDate()}</span>
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center text-slate-900 shrink-0">
+              <span class="text-[9px] font-extrabold text-indigo-700">${weekDays[dateObj.getDay()]}</span>
+              <span class="text-sm sm:text-base font-black text-slate-900 leading-none">${dateObj.getDate()}</span>
             </div>
             <div class="space-y-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="inline-block px-2 py-0.5 ${style.pill} rounded-md text-[10px] sm:text-xs font-black">${escapeHtml(timeText)}</span>
+                <span class="inline-block px-2 py-0.5 ${style.pill} rounded-md text-[10px] sm:text-xs font-black">${escapeHtml(hourLabel)}</span>
                 ${evt.host ? `<span class="inline-block px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md text-[10px] sm:text-xs font-bold">방장: ${escapeHtml(evt.host)}</span>` : ''}
-                <span class="inline-block px-2 py-0.5 bg-lime-200 text-lime-950 rounded-md text-[10px] sm:text-xs font-extrabold">${countLabel}</span>
+                <span class="inline-block px-2 py-0.5 bg-amber-100 text-amber-950 rounded-md text-[10px] sm:text-xs font-extrabold">${countLabel}</span>
               </div>
               <p class="font-black text-xs sm:text-base text-slate-950 truncate">${escapeHtml(courtText)}</p>
               <p class="text-[11px] text-slate-700 font-medium truncate">참가자: ${escapeHtml(namesPreview)}</p>
             </div>
           </div>
-          <span class="px-3 py-1.5 bg-emerald-600 text-white font-black rounded-xl text-[11px] sm:text-xs shrink-0">신청하기</span>
+          <span class="px-3 py-1.5 bg-indigo-600 text-white font-black rounded-xl text-[11px] sm:text-xs shrink-0">신청하기</span>
         `;
         listWrapper.appendChild(item);
       });
@@ -866,16 +881,16 @@
           const btn = document.createElement('button');
           btn.onclick = () => selectModalEventTab(evt.id);
           btn.className = isActive
-            ? 'px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-black text-xs shrink-0 shadow-2xs'
+            ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-black text-xs shrink-0 shadow-2xs'
             : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs shrink-0';
-          btn.innerText = `${formatDisplayTime(evt.time)} ${getEventCourtLabel(evt)}`;
+          btn.innerText = `${formatHourLabel(evt.time)} / ${getEventCourtLabel(evt)}`;
           tabsEl.appendChild(btn);
         });
 
         if (isAdminMode) {
           const addBtn = document.createElement('button');
           addBtn.onclick = () => openCreateEventModal(activeModalDateStr);
-          addBtn.className = 'px-2.5 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-xs shrink-0 border border-amber-400';
+          addBtn.className = 'px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-black text-xs shrink-0 border border-amber-300';
           addBtn.innerText = '+ 시간 추가';
           tabsEl.appendChild(addBtn);
         }
@@ -890,36 +905,39 @@
         ? `${evt.attendees.length} / ${evt.capacity}명`
         : `${evt.attendees.length}명 (정원 무제한)`;
       const courtText = getEventCourtLabel(evt);
-      const timeText = formatDisplayTime(evt.time);
+      const hourLabel = formatHourLabel(evt.time);
 
       let attendeesListHtml = '';
       if (evt.attendees.length === 0) {
-        attendeesListHtml = `<div class="p-4 text-center text-slate-600 text-xs font-semibold bg-slate-50 rounded-xl border border-dashed border-slate-300">
+        attendeesListHtml = `<div class="p-3 text-center text-slate-600 text-xs font-semibold bg-slate-50 rounded-xl border border-dashed border-slate-300">
           아직 참가 신청자가 없습니다. 첫 번째로 신청해 보세요! 🎾
         </div>`;
       } else {
-        attendeesListHtml = `<div class="space-y-1.5">`;
-        evt.attendees.forEach((att, idx) => {
-          const isMine = att.ownerId === clientOwnerId;
-          const canManage = isMine || isAdminMode;
+        const inlineNames = evt.attendees.map(att => escapeHtml(att.name)).join(', ');
+        const manageableAtts = evt.attendees.filter(att => att.ownerId === clientOwnerId || isAdminMode);
 
-          attendeesListHtml += `
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isMine ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200'}">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-5 h-5 rounded-full bg-white border border-slate-300 text-[11px] font-black text-slate-800 flex items-center justify-center shrink-0">${idx + 1}</span>
-                <span class="font-extrabold text-xs sm:text-sm text-slate-950 truncate">${escapeHtml(att.name)}</span>
-                ${isMine ? `<span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[9px] font-black shrink-0">내 신청</span>` : ''}
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                ${canManage ? `
-                  <button onclick="editAttendeeName('${evt.id}', '${att.id}')" class="px-2 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-800 border border-slate-300 text-[10px] font-bold">수정</button>
-                  <button onclick="removeAttendee('${evt.id}', '${att.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold">취소</button>
-                ` : `<span class="text-[10px] text-slate-600 font-semibold">신청완료</span>`}
-              </div>
-            </div>
-          `;
-        });
-        attendeesListHtml += `</div>`;
+        let manageChipsHtml = '';
+        if (manageableAtts.length > 0) {
+          manageChipsHtml = `<div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-200/80">`;
+          manageableAtts.forEach(att => {
+            const isMine = att.ownerId === clientOwnerId;
+            manageChipsHtml += `
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold ${isMine ? 'bg-indigo-100/80 text-indigo-950 border border-indigo-200' : 'bg-white text-slate-800 border border-slate-200'}">
+                <span>${escapeHtml(att.name)}</span>
+                <button onclick="editAttendeeName('${evt.id}', '${att.id}')" class="px-1 py-0.2 rounded bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 text-[10px]">수정</button>
+                <button onclick="removeAttendee('${evt.id}', '${att.id}')" class="px-1 py-0.2 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px]">취소</button>
+              </span>
+            `;
+          });
+          manageChipsHtml += `</div>`;
+        }
+
+        attendeesListHtml = `
+          <div class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <p class="font-extrabold text-xs sm:text-sm text-slate-950 leading-relaxed">${inlineNames}</p>
+            ${manageChipsHtml}
+          </div>
+        `;
       }
 
       bodyEl.innerHTML = `
@@ -927,7 +945,7 @@
         <div class="p-3.5 rounded-2xl ${style.bg} space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 ${style.pill} rounded-md text-xs font-black">${escapeHtml(timeText)}</span>
+              <span class="px-2 py-0.5 ${style.pill} rounded-md text-xs font-black">${escapeHtml(hourLabel)}</span>
               ${evt.host ? `<span class="px-2 py-0.5 bg-white text-slate-900 border border-slate-200 rounded-md text-[11px] font-bold">방장: ${escapeHtml(evt.host)}</span>` : ''}
             </div>
             ${isAdminMode ? `
@@ -937,15 +955,15 @@
               </div>
             ` : ''}
           </div>
-          <h4 class="text-sm sm:text-base font-black text-slate-950">${escapeHtml(courtText)}</h4>
+          <h4 class="text-sm sm:text-base font-black text-slate-950">${escapeHtml(hourLabel)} / ${escapeHtml(courtText)}</h4>
           ${evt.note ? `<p class="text-xs text-slate-800 font-semibold">📌 ${escapeHtml(evt.note)}</p>` : ''}
         </div>
 
         <!-- 기존 참가자 현황 -->
-        <div class="space-y-2">
+        <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-slate-800">👥 현재 참가 신청 명단</span>
-            <span class="text-xs font-extrabold ${isFull ? 'text-rose-700' : 'text-emerald-800'}">${countText}</span>
+            <span class="text-xs font-extrabold ${isFull ? 'text-rose-700' : 'text-indigo-700'}">${countText}</span>
           </div>
           ${attendeesListHtml}
         </div>
@@ -959,8 +977,8 @@
             </div>
           ` : `
             <div class="flex gap-1.5">
-              <input type="text" id="joinNameInput" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-emerald-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-500">
-              <button onclick="joinEvent('${evt.id}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs sm:text-sm btn-3d-primary transition shrink-0">신청</button>
+              <input type="text" id="joinNameInput" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-indigo-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+              <button onclick="joinEvent('${evt.id}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs sm:text-sm transition shrink-0 shadow-xs">신청</button>
             </div>
             <p class="text-[10px] text-slate-600 font-medium">• 본인이 입력한 신청 내역만 수정·취소할 수 있습니다.</p>
           `}
