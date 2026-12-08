@@ -18,8 +18,8 @@
     %22short_name%22: %22테린선수촌%22,
     %22start_url%22: %22./%22,
     %22display%22: %22standalone%22,
-    %22background_color%22: %22%23f2fbf6%22,
-    %22theme_color%22: %22%2310b981%22,
+    %22background_color%22: %22%23f1f5f9%22,
+    %22theme_color%22: %22%231e293b%22,
     %22icons%22: [{
       %22src%22: %22https://emojicdn.elk.sh/🎾%22,
       %22sizes%22: %22512x512%22,
@@ -32,18 +32,18 @@
   <style>
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      background: #eef8f2;
+      background: #f1f5f9;
       color: #0f172a;
       word-break: keep-all;
     }
     .card-3d {
       background: #ffffff;
-      box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.08), 0 8px 10px -6px rgba(6, 78, 59, 0.04);
-      border: 1px solid rgba(134, 239, 172, 0.85);
-      border-bottom: 3px solid #6ee7b7;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      border: 1px solid #cbd5e1;
+      border-bottom: 3px solid #94a3b8;
     }
-    .btn-3d-primary { box-shadow: 0 4px 0 0 #047857; }
-    .btn-3d-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 0 #047857; }
+    .btn-3d-primary { box-shadow: 0 4px 0 0 #3730a3; }
+    .btn-3d-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 0 #3730a3; }
     .btn-3d-light { box-shadow: 0 3px 0 0 #cbd5e1; }
     .btn-3d-light:active { transform: translateY(2px); box-shadow: 0 1px 0 0 #cbd5e1; }
     .calendar-day-box { min-height: 74px; height: 74px; }
@@ -56,39 +56,39 @@
   <div class="max-w-7xl mx-auto space-y-4 sm:space-y-7">
 
     <!-- 상단 히어로 타이틀 헤더 -->
-    <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 text-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl shadow-xl shadow-emerald-950/10 flex items-center justify-between gap-2 border border-white/40 border-b-4 border-b-emerald-800">
+    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-900/15 flex items-center justify-between gap-2 border border-slate-700 border-b-4 border-b-indigo-500">
       <div class="flex items-center gap-2.5 sm:gap-4 overflow-hidden">
-        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-white border-2 border-lime-200 flex items-center justify-center shadow-md shrink-0 overflow-hidden p-1">
+        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-white border-2 border-indigo-200 flex items-center justify-center shadow-md shrink-0 overflow-hidden p-1">
           <img src="https://emojicdn.elk.sh/🎾" alt="테린선수촌" class="w-full h-full object-contain">
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="text-base sm:text-2xl font-black tracking-tight text-white drop-shadow-xs truncate">테린선수촌</h1>
-            <span id="syncStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-lime-300 text-emerald-950 shadow-xs shrink-0">🟢 실시간 연동</span>
+            <span id="syncStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-indigo-100 text-indigo-950 shadow-xs shrink-0">🟢 실시간 연동</span>
             <span id="adminBadge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-amber-300 text-amber-950 shadow-xs shrink-0">👑 관리자 ON</span>
           </div>
-          <p class="text-[11px] sm:text-sm text-emerald-50 mt-0.5 font-semibold truncate">일정 선택 후 참가신청!</p>
+          <p class="text-[11px] sm:text-sm text-slate-300 mt-0.5 font-semibold truncate">일정 선택 후 참가신청!</p>
         </div>
       </div>
 
       <!-- 우측 버튼 영역 -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="manualSync()" title="새로고침" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-emerald-50 text-emerald-800 font-black rounded-xl text-xs sm:text-sm shadow-md border border-emerald-200 transition flex items-center justify-center">🔄</button>
-        <button id="btnAdminToggle" onclick="handleAdminButtonClick()" class="px-2.5 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-lime-50 text-emerald-950 font-black rounded-xl text-[11px] sm:text-xs shadow-md border border-emerald-200 transition flex items-center gap-1">
+        <button onclick="manualSync()" title="새로고침" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-slate-100 text-slate-900 font-black rounded-xl text-xs sm:text-sm shadow-md border border-slate-200 transition flex items-center justify-center">🔄</button>
+        <button id="btnAdminToggle" onclick="handleAdminButtonClick()" class="px-2.5 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-indigo-50 text-slate-950 font-black rounded-xl text-[11px] sm:text-xs shadow-md border border-slate-200 transition flex items-center gap-1">
           <span>🔒</span><span id="btnAdminText">관리자 모드</span>
         </button>
       </div>
     </header>
 
     <!-- 관리자 전용 컨트롤 패널 -->
-    <section id="adminPanel" class="hidden card-3d p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-50 to-lime-50 border-2 border-amber-300 space-y-3">
+    <section id="adminPanel" class="hidden card-3d p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-slate-50 to-indigo-50/70 border-2 border-indigo-300 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-600 shrink-0"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 shrink-0"></span>
           <h2 class="text-xs sm:text-base font-black text-slate-900">👑 관리자 일정 및 데이터 관리</h2>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="openCreateEventModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs btn-3d-primary transition flex items-center gap-1">
+          <button onclick="openCreateEventModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs btn-3d-primary transition flex items-center gap-1">
             ➕ 새 일정 등록
           </button>
           <button onclick="exportJsonData()" class="px-3 py-2 bg-white hover:bg-slate-50 text-slate-800 font-bold rounded-xl text-xs border border-slate-300 btn-3d-light transition">
@@ -103,25 +103,25 @@
 
     <!-- 1. 월별 모임 일정표 -->
     <div class="card-3d p-2.5 sm:p-7 rounded-2xl sm:rounded-3xl space-y-3 sm:space-y-4">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-emerald-100 pb-3 sm:pb-4 gap-2.5 px-1 sm:px-0">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-200 pb-3 sm:pb-4 gap-2.5 px-1 sm:px-0">
         <div class="space-y-0.5">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shadow-xs shrink-0"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 shadow-xs shrink-0"></span>
             <h2 id="calendarTitle" class="text-sm sm:text-xl font-black text-slate-900 truncate">모임 일정표</h2>
           </div>
-          <p class="text-[11px] sm:text-xs text-emerald-800 font-bold pl-4">💡 일정을 클릭하면 기존 참가자를 확인하고 바로 참가 신청할 수 있어요!</p>
+          <p class="text-[11px] sm:text-xs text-slate-600 font-bold pl-4">💡 일정을 클릭하면 기존 참가자를 확인하고 바로 참가 신청할 수 있어요!</p>
         </div>
 
         <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-          <div class="inline-flex bg-emerald-100 p-1 rounded-xl border border-emerald-200 shadow-inner shrink-0">
-            <button onclick="setViewMode('calendar')" id="btnModeCalendar" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-emerald-800 shadow-xs flex items-center gap-1">📅 월간보기</button>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 shadow-inner shrink-0">
+            <button onclick="setViewMode('calendar')" id="btnModeCalendar" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-indigo-800 shadow-xs flex items-center gap-1">📅 월간보기</button>
             <button onclick="setViewMode('list')" id="btnModeList" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-700 hover:text-slate-950 flex items-center gap-1">📋 일정보기</button>
           </div>
 
           <div class="flex items-center gap-1 shrink-0">
-            <button onclick="changeMonth(-1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-emerald-50 text-slate-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-slate-200 transition text-xs sm:text-sm">◀</button>
-            <button onclick="goToday()" class="px-2.5 h-8 sm:h-10 bg-white hover:bg-emerald-50 text-emerald-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-slate-200 transition text-[11px] sm:text-xs">오늘</button>
-            <button onclick="changeMonth(1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-emerald-50 text-slate-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-slate-200 transition text-xs sm:text-sm">▶</button>
+            <button onclick="changeMonth(-1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-slate-50 text-slate-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-slate-200 transition text-xs sm:text-sm">◀</button>
+            <button onclick="goToday()" class="px-2.5 h-8 sm:h-10 bg-white hover:bg-slate-50 text-indigo-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-slate-200 transition text-[11px] sm:text-xs">오늘</button>
+            <button onclick="changeMonth(1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-slate-50 text-slate-800 font-extrabold rounded-xl flex items-center justify-center btn-3d-light border border-slate-200 transition text-xs sm:text-sm">▶</button>
           </div>
         </div>
       </div>
@@ -132,63 +132,63 @@
     </div>
 
     <!-- 2. 통계 조회 기간 설정바 -->
-    <div class="card-3d p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl space-y-2.5 sm:space-y-3 bg-gradient-to-r from-white to-emerald-50/70">
+    <div class="card-3d p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl space-y-2.5 sm:space-y-3 bg-gradient-to-r from-white to-slate-50">
       <div class="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-slate-900">
-        <span class="w-2.5 h-2.5 rounded-full bg-lime-600 shadow-xs shrink-0"></span> 참석현황 통계 조회 기간 설정
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-700 shadow-xs shrink-0"></span> 참석현황 통계 조회 기간 설정
       </div>
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div class="flex items-center gap-1.5 flex-1 min-w-0">
-          <input type="month" id="startMonthInput" class="w-full min-w-0 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-white border border-emerald-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-500 transition shadow-inner">
+          <input type="month" id="startMonthInput" class="w-full min-w-0 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500 transition shadow-inner">
           <span class="text-slate-700 font-extrabold shrink-0">~</span>
-          <input type="month" id="endMonthInput" class="w-full min-w-0 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-white border border-emerald-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-500 transition shadow-inner">
+          <input type="month" id="endMonthInput" class="w-full min-w-0 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500 transition shadow-inner">
         </div>
-        <button onclick="refreshAll()" class="w-full sm:w-auto px-5 py-2 sm:py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-3d-primary transition shadow-xs shrink-0">조회하기</button>
+        <button onclick="refreshAll()" class="w-full sm:w-auto px-5 py-2 sm:py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-3d-primary transition shadow-xs shrink-0">조회하기</button>
       </div>
     </div>
 
     <!-- 3. 참석현황 통계 -->
     <div class="space-y-4 sm:space-y-7 pt-1">
       <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-teal-600 shadow-xs shrink-0"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-indigo-700 shadow-xs shrink-0"></span>
         <h2 class="text-sm sm:text-xl font-black text-slate-900 truncate">테린선수촌 참석현황 통계</h2>
       </div>
 
       <!-- 지표 카드 -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
-        <div class="card-3d p-4 sm:p-6 rounded-2xl sm:rounded-3xl hover:-translate-y-1 transition-all duration-200 flex items-center justify-between group border-l-4 border-l-emerald-600">
+        <div class="card-3d p-4 sm:p-6 rounded-2xl sm:rounded-3xl hover:-translate-y-1 transition-all duration-200 flex items-center justify-between group border-l-4 border-l-indigo-600">
           <div>
-            <p class="text-[11px] sm:text-sm font-extrabold text-emerald-700 uppercase tracking-wider">총 모임 일정</p>
-            <p id="totalEvents" class="text-xl sm:text-4xl font-black text-slate-900 mt-1.5 tracking-tight">0<span class="text-xs sm:text-lg font-bold text-emerald-700 ml-1">건</span></p>
+            <p class="text-[11px] sm:text-sm font-extrabold text-indigo-700 uppercase tracking-wider">총 모임 일정</p>
+            <p id="totalEvents" class="text-xl sm:text-4xl font-black text-slate-900 mt-1.5 tracking-tight">0<span class="text-xs sm:text-lg font-bold text-indigo-700 ml-1">건</span></p>
           </div>
-          <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg sm:text-2xl font-bold group-hover:scale-110 transition-transform shadow-inner border border-emerald-200 shrink-0">🎾</div>
+          <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-lg sm:text-2xl font-bold group-hover:scale-110 transition-transform shadow-inner border border-indigo-200 shrink-0">🎾</div>
         </div>
 
-        <div class="card-3d p-4 sm:p-6 rounded-2xl sm:rounded-3xl hover:-translate-y-1 transition-all duration-200 flex items-center justify-between group border-l-4 border-l-teal-600">
+        <div class="card-3d p-4 sm:p-6 rounded-2xl sm:rounded-3xl hover:-translate-y-1 transition-all duration-200 flex items-center justify-between group border-l-4 border-l-slate-700">
           <div>
-            <p class="text-[11px] sm:text-sm font-extrabold text-teal-800 uppercase tracking-wider">참여 인원</p>
-            <p id="totalAttendees" class="text-xl sm:text-4xl font-black text-slate-900 mt-1.5 tracking-tight">0<span class="text-xs sm:text-lg font-bold text-teal-700 ml-1">명</span></p>
+            <p class="text-[11px] sm:text-sm font-extrabold text-slate-700 uppercase tracking-wider">참여 인원</p>
+            <p id="totalAttendees" class="text-xl sm:text-4xl font-black text-slate-900 mt-1.5 tracking-tight">0<span class="text-xs sm:text-lg font-bold text-slate-700 ml-1">명</span></p>
           </div>
-          <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center text-lg sm:text-2xl font-bold group-hover:scale-110 transition-transform shadow-inner border border-teal-200 shrink-0">👥</div>
+          <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center text-lg sm:text-2xl font-bold group-hover:scale-110 transition-transform shadow-inner border border-slate-200 shrink-0">👥</div>
         </div>
 
-        <div class="card-3d p-4 sm:p-6 rounded-2xl sm:rounded-3xl hover:-translate-y-1 transition-all duration-200 flex items-center justify-between group border-l-4 border-l-lime-600">
+        <div class="card-3d p-4 sm:p-6 rounded-2xl sm:rounded-3xl hover:-translate-y-1 transition-all duration-200 flex items-center justify-between group border-l-4 border-l-amber-500">
           <div class="min-w-0 pr-2">
-            <p class="text-[11px] sm:text-sm font-extrabold text-lime-800 uppercase tracking-wider">최다 출석왕</p>
-            <p id="topAttendee" class="text-sm sm:text-2xl font-black text-lime-900 mt-1.5 truncate tracking-tight">-</p>
+            <p class="text-[11px] sm:text-sm font-extrabold text-amber-800 uppercase tracking-wider">최다 출석왕</p>
+            <p id="topAttendee" class="text-sm sm:text-2xl font-black text-slate-900 mt-1.5 truncate tracking-tight">-</p>
           </div>
-          <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-lime-100 text-lime-800 flex items-center justify-center text-lg sm:text-2xl font-bold group-hover:scale-110 transition-transform shadow-inner border border-lime-200 shrink-0">🏆</div>
+          <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-lg sm:text-2xl font-bold group-hover:scale-110 transition-transform shadow-inner border border-amber-200 shrink-0">🏆</div>
         </div>
       </div>
 
       <!-- 테이블 -->
       <div class="card-3d rounded-2xl sm:rounded-3xl overflow-hidden">
-        <div class="p-4 sm:p-6 border-b border-emerald-100 flex items-center justify-between bg-emerald-50/80">
+        <div class="p-4 sm:p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <h3 class="text-xs sm:text-base font-extrabold text-slate-900"><span>🌱 인원별 참석 현황</span></h3>
-          <span class="text-[10px] sm:text-xs font-extrabold text-emerald-800 shrink-0">실시간 집계</span>
+          <span class="text-[10px] sm:text-xs font-extrabold text-indigo-800 shrink-0">실시간 집계</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm text-slate-800 whitespace-nowrap sm:whitespace-normal">
-            <thead class="bg-emerald-100/80 text-emerald-950 font-extrabold uppercase tracking-wider text-[10px] sm:text-xs border-b border-emerald-200">
+            <thead class="bg-slate-100 text-slate-900 font-extrabold uppercase tracking-wider text-[10px] sm:text-xs border-b border-slate-200">
               <tr>
                 <th class="p-3 sm:p-5 w-16 sm:w-28 text-center">순위</th>
                 <th class="p-3 sm:p-5">이름 / 닉네임</th>
@@ -304,9 +304,9 @@
   </div>
 
   <!-- [모달 3] 일정 선택 및 참가 신청 / 기존 참가자 확인 모달 -->
-  <div id="eventDetailModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
+  <div id="eventDetailModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-3 max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2 shrink-0">
         <div>
           <h3 id="modalDateTitle" class="text-base sm:text-lg font-black text-slate-900">날짜</h3>
           <p class="text-[11px] text-indigo-700 font-bold">일정 선택 후 참가신청!</p>
@@ -317,11 +317,11 @@
       <!-- 해당 날짜의 일정 탭 -->
       <div id="modalEventTabs" class="flex gap-1.5 overflow-x-auto pb-1 shrink-0"></div>
 
-      <!-- 선택된 일정 상세 + 기존 참가자 목록 + 참가 신청 입력창 -->
-      <div id="modalEventDetailBody" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
+      <!-- 선택된 일정 상세 + 기존 참가자 목록 + 참가 신청 / 인라인 수정 입력창 -->
+      <div id="modalEventDetailBody" class="space-y-3 overflow-y-auto pr-1 pb-1 flex-1 min-h-0"></div>
 
       <!-- 하단 액션 영역 -->
-      <div id="modalFooterActions" class="flex gap-2 shrink-0">
+      <div id="modalFooterActions" class="flex gap-2 pt-2 border-t border-slate-100 shrink-0 bg-white">
         <button onclick="closeDetailModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-xs">닫기</button>
       </div>
     </div>
@@ -343,6 +343,7 @@
     let currentViewDate = new Date();
     let activeModalDateStr = null;
     let activeModalEventId = null;
+    let editingAttendeeTarget = null; // { evtId, attId }
     let isSubmitting = false;
 
     // ==========================================
@@ -382,7 +383,7 @@
       const badge = document.getElementById('syncStatusBadge');
       if (!badge) return;
       if (state === 'online') {
-        badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-lime-300 text-emerald-950 shadow-xs shrink-0";
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-indigo-100 text-indigo-950 shadow-xs shrink-0";
         badge.innerText = "🟢 실시간 연동";
       } else if (state === 'syncing') {
         badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-amber-200 text-amber-950 shadow-xs shrink-0";
@@ -479,7 +480,8 @@
           lastEventsHash = nextHash;
           allEvents = parsedList;
           refreshAll();
-          if (activeModalDateStr && document.activeElement?.id !== 'joinNameInput') {
+          const activeId = document.activeElement?.id;
+          if (activeModalDateStr && activeId !== 'joinNameInput' && activeId !== 'inlineEditNameInput') {
             renderDetailModalContent();
           }
         }
@@ -504,6 +506,7 @@
     function handleAdminButtonClick() {
       if (isAdminMode) {
         isAdminMode = false;
+        editingAttendeeTarget = null;
         updateAdminUI();
         refreshAll();
         if (activeModalDateStr) renderDetailModalContent();
@@ -566,7 +569,7 @@
         badge.classList.add('hidden');
         panel.classList.add('hidden');
         btnText.innerText = '관리자 모드';
-        btnToggle.className = "px-2.5 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-lime-50 text-emerald-950 font-black rounded-xl text-[11px] sm:text-xs shadow-md border border-emerald-200 transition flex items-center gap-1";
+        btnToggle.className = "px-2.5 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-indigo-50 text-slate-950 font-black rounded-xl text-[11px] sm:text-xs shadow-md border border-slate-200 transition flex items-center gap-1";
       }
     }
 
@@ -651,6 +654,7 @@
         closeEventFormModal();
         activeModalDateStr = null;
         activeModalEventId = null;
+        editingAttendeeTarget = null;
         await syncFromFirebase(true);
       } catch (err) {
         alert('일정 저장 중 오류가 발생했습니다: ' + err.message);
@@ -669,6 +673,7 @@
         const res = await fetch(`${DB_BASE_URL}/events/${evtId}.json`, { method: 'DELETE' });
         if (!res.ok) throw new Error('삭제 실패');
 
+        editingAttendeeTarget = null;
         await syncFromFirebase(true);
         if (activeModalDateStr) {
           const dayEvents = getEventsByDate(activeModalDateStr);
@@ -702,10 +707,10 @@
     function setViewMode(mode) {
       currentViewMode = mode;
       document.getElementById('btnModeCalendar').className = mode === 'calendar'
-        ? "px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-emerald-800 shadow-xs flex items-center gap-1"
+        ? "px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-indigo-800 shadow-xs flex items-center gap-1"
         : "px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-700 hover:text-slate-950 flex items-center gap-1";
       document.getElementById('btnModeList').className = mode === 'list'
-        ? "px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-emerald-800 shadow-xs flex items-center gap-1"
+        ? "px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-indigo-800 shadow-xs flex items-center gap-1"
         : "px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-700 hover:text-slate-950 flex items-center gap-1";
       renderCalendarSection();
     }
@@ -732,23 +737,23 @@
         return {
           label: '오전',
           bg: 'bg-slate-100 hover:bg-slate-200/80 text-slate-900',
-          pill: 'bg-cyan-700 text-white',
-          timeColor: 'text-cyan-800'
+          pill: 'bg-sky-700 text-white',
+          timeColor: 'text-sky-800'
         };
       }
       if (hour < 18) {
         return {
           label: '오후',
           bg: 'bg-slate-100 hover:bg-slate-200/80 text-slate-900',
-          pill: 'bg-orange-700 text-white',
-          timeColor: 'text-orange-800'
+          pill: 'bg-amber-700 text-white',
+          timeColor: 'text-amber-800'
         };
       }
       return {
         label: '야간',
         bg: 'bg-slate-100 hover:bg-slate-200/80 text-slate-900',
-        pill: 'bg-violet-700 text-white',
-        timeColor: 'text-violet-800'
+        pill: 'bg-indigo-700 text-white',
+        timeColor: 'text-indigo-800'
       };
     }
 
@@ -797,7 +802,7 @@
         const hasEvents = dayEvents.length > 0;
         const clickable = hasEvents || isAdminMode;
 
-        dayCell.className = `calendar-day-box ${isToday ? 'border-2 border-slate-700 bg-slate-50/60' : 'border border-slate-200 bg-white'} p-1 sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left shadow-2xs transition overflow-hidden space-y-1 ${clickable ? 'cursor-pointer hover:bg-slate-50' : ''}`;
+        dayCell.className = `calendar-day-box ${isToday ? 'border-2 border-indigo-700 bg-indigo-50/30' : 'border border-slate-200 bg-white'} p-1 sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left shadow-2xs transition overflow-hidden space-y-1 ${clickable ? 'cursor-pointer hover:bg-slate-50' : ''}`;
 
         if (clickable) {
           dayCell.onclick = () => {
@@ -883,7 +888,7 @@
 
         const item = document.createElement('div');
         item.onclick = () => openDetailModal(evt.date, evt.id);
-        item.className = `p-3 sm:p-4 bg-white hover:bg-slate-50 ${isToday ? 'border-2 border-slate-700' : 'border border-slate-200'} rounded-xl sm:rounded-2xl flex items-center justify-between gap-3 transition cursor-pointer shadow-2xs`;
+        item.className = `p-3 sm:p-4 bg-white hover:bg-slate-50 ${isToday ? 'border-2 border-indigo-700' : 'border border-slate-200'} rounded-xl sm:rounded-2xl flex items-center justify-between gap-3 transition cursor-pointer shadow-2xs`;
 
         item.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
@@ -910,10 +915,11 @@
     }
 
     // ==========================================
-    // 일정 상세 모달 & 참가 신청 / 수정 / 삭제
+    // 일정 상세 모달 & 참가 신청 / 인라인 수정 / 취소
     // ==========================================
     function openDetailModal(dateStr, eventId) {
       activeModalDateStr = dateStr;
+      editingAttendeeTarget = null;
       const dayEvents = getEventsByDate(dateStr);
       if (dayEvents.length === 0) return;
 
@@ -934,11 +940,13 @@
     function closeDetailModal() {
       activeModalDateStr = null;
       activeModalEventId = null;
+      editingAttendeeTarget = null;
       hideDetailModalView();
     }
 
     function selectModalEventTab(evtId) {
       activeModalEventId = evtId;
+      editingAttendeeTarget = null;
       renderDetailModalContent();
     }
 
@@ -952,48 +960,52 @@
       const footerEl = document.getElementById('modalFooterActions');
       if (!footerEl) return;
       const manageable = getManageableAttendees(evt);
-      const showModifyButton = manageable.length > 0;
+      const showModifyButton = manageable.length > 0 && !editingAttendeeTarget;
 
       footerEl.innerHTML = `
         ${showModifyButton ? `
-          <button type="button" onclick="handleModifyCancelButtonClick('${evt.id}')" class="flex-1 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-black rounded-xl text-xs sm:text-sm border border-amber-300 transition shadow-2xs">수정 취소</button>
+          <button type="button" onclick="openInlineEditPanel('${evt.id}')" class="flex-1 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-black rounded-xl text-xs sm:text-sm border border-amber-300 transition shadow-2xs">수정 취소</button>
         ` : ''}
         <button type="button" onclick="closeDetailModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-xs">닫기</button>
       `;
     }
 
-    async function handleModifyCancelButtonClick(evtId) {
+    function openInlineEditPanel(evtId) {
       const evt = allEvents.find(e => e.id === evtId);
       if (!evt) return;
       const manageable = getManageableAttendees(evt);
       if (manageable.length === 0) return;
 
-      let targetAtt = manageable[0];
-      if (manageable.length > 1) {
-        const listText = manageable.map((a, i) => `${i + 1}. ${a.name}`).join('\n');
-        const picked = prompt(`수정 또는 취소할 번호를 선택하세요:\n${listText}`, '1');
-        if (picked === null) return;
-        const idx = parseInt(picked.trim(), 10) - 1;
-        if (isNaN(idx) || idx < 0 || idx >= manageable.length) {
-          alert('올바른 번호를 입력해 주세요.');
-          return;
-        }
-        targetAtt = manageable[idx];
-      }
+      const currentTarget = editingAttendeeTarget && editingAttendeeTarget.evtId === evtId
+        ? manageable.find(a => a.id === editingAttendeeTarget.attId) || manageable[0]
+        : manageable[0];
 
-      const actionChoice = prompt(
-        `'${targetAtt.name}' 신청 내역을 어떻게 할까요?\n1: 이름 수정\n2: 참가 취소`,
-        '1'
-      );
-      if (actionChoice === null) return;
-      const choice = actionChoice.trim();
-      if (choice === '1') {
-        await editAttendeeName(evtId, targetAtt.id);
-      } else if (choice === '2') {
-        await removeAttendee(evtId, targetAtt.id);
-      } else {
-        alert('1 또는 2를 입력해 주세요.');
-      }
+      editingAttendeeTarget = { evtId, attId: currentTarget.id };
+      renderDetailModalContent();
+      setTimeout(() => {
+        const input = document.getElementById('inlineEditNameInput');
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }, 30);
+    }
+
+    function onInlineTargetSelect(evtId, attId) {
+      editingAttendeeTarget = { evtId, attId };
+      renderDetailModalContent();
+      setTimeout(() => {
+        const input = document.getElementById('inlineEditNameInput');
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }, 30);
+    }
+
+    function cancelInlineEditMode() {
+      editingAttendeeTarget = null;
+      renderDetailModalContent();
     }
 
     function renderDetailModalContent() {
@@ -1048,6 +1060,37 @@
         `;
       }
 
+      const manageable = getManageableAttendees(evt);
+      let inlineEditBoxHtml = '';
+      if (editingAttendeeTarget && editingAttendeeTarget.evtId === evt.id && manageable.length > 0) {
+        const targetAtt = manageable.find(a => a.id === editingAttendeeTarget.attId) || manageable[0];
+        editingAttendeeTarget = { evtId: evt.id, attId: targetAtt.id };
+
+        const selectorHtml = manageable.length > 1 ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${manageable.map(a => {
+              const selected = a.id === targetAtt.id;
+              return `<button type="button" onclick="onInlineTargetSelect('${evt.id}', '${a.id}')" class="px-2.5 py-1 rounded-lg text-xs font-black transition ${selected ? 'bg-indigo-600 text-white' : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-100'}">${escapeHtml(a.name)}</button>`;
+            }).join('')}
+          </div>
+        ` : '';
+
+        inlineEditBoxHtml = `
+          <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-slate-900">✏️ 신청 내역 수정 / 취소</span>
+              <button type="button" onclick="cancelInlineEditMode()" class="text-[11px] font-bold text-slate-600 hover:text-slate-900">돌아가기</button>
+            </div>
+            ${selectorHtml}
+            <input type="text" id="inlineEditNameInput" lang="ko" inputmode="text" value="${escapeHtml(targetAtt.name)}" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') confirmInlineAttendeeEdit('${evt.id}', '${targetAtt.id}')" class="w-full px-3 py-2 bg-white border border-indigo-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex gap-2">
+              <button type="button" onclick="removeAttendee('${evt.id}', '${targetAtt.id}')" class="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-xl text-xs transition">신청 취소</button>
+              <button type="button" onclick="confirmInlineAttendeeEdit('${evt.id}', '${targetAtt.id}')" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs transition">확인</button>
+            </div>
+          </div>
+        `;
+      }
+
       bodyEl.innerHTML = `
         <!-- 일정 요약 카드 -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
@@ -1076,6 +1119,8 @@
           ${attendeesListHtml}
         </div>
 
+        ${inlineEditBoxHtml}
+
         <!-- 참가 신청 입력 폼 -->
         <div class="pt-2 border-t border-slate-200 space-y-2">
           <label class="block text-xs font-black text-slate-900">✍️ 참가 신청 (이름 또는 닉네임 입력)</label>
@@ -1085,7 +1130,7 @@
             </div>
           ` : `
             <div class="flex gap-1.5">
-              <input type="text" id="joinNameInput" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-indigo-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+              <input type="text" id="joinNameInput" lang="ko" inputmode="text" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-indigo-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
               <button onclick="joinEvent('${evt.id}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs sm:text-sm transition shrink-0 shadow-xs">신청</button>
             </div>
             <p class="text-[10px] text-slate-600 font-medium">• 본인이 입력한 신청 내역이 있으면 아래 '수정 취소' 버튼으로 변경할 수 있습니다.</p>
@@ -1143,7 +1188,7 @@
       }
     }
 
-    async function editAttendeeName(evtId, attId) {
+    async function confirmInlineAttendeeEdit(evtId, attId) {
       if (isSubmitting) return;
       const evt = allEvents.find(e => e.id === evtId);
       if (!evt) return;
@@ -1155,9 +1200,8 @@
         return;
       }
 
-      const nextName = prompt('수정할 이름 또는 닉네임을 입력하세요:', att.name);
-      if (nextName === null) return;
-      const trimmed = nextName.trim();
+      const input = document.getElementById('inlineEditNameInput');
+      const trimmed = (input ? input.value : '').trim();
       if (!trimmed) {
         alert('이름을 비워둘 수 없습니다.');
         return;
@@ -1173,6 +1217,7 @@
         });
         if (!res.ok) throw new Error('수정 실패');
 
+        editingAttendeeTarget = null;
         await syncFromFirebase(true);
       } catch (err) {
         alert('수정 중 오류가 발생했습니다: ' + err.message);
@@ -1203,6 +1248,7 @@
         });
         if (!res.ok) throw new Error('취소 실패');
 
+        editingAttendeeTarget = null;
         await syncFromFirebase(true);
       } catch (err) {
         alert('취소 중 오류가 발생했습니다: ' + err.message);
@@ -1225,7 +1271,7 @@
         return true;
       });
 
-      document.getElementById('totalEvents').innerHTML = `${filteredEvents.length}<span class="text-xs sm:text-lg font-bold text-emerald-700 ml-1">건</span>`;
+      document.getElementById('totalEvents').innerHTML = `${filteredEvents.length}<span class="text-xs sm:text-lg font-bold text-indigo-700 ml-1">건</span>`;
 
       const attendeesMap = {};
       const todayStr = new Date().toISOString().slice(0, 10);
@@ -1249,7 +1295,7 @@
       });
 
       const sorted = Object.entries(attendeesMap).sort((a, b) => b[1].count - a[1].count);
-      document.getElementById('totalAttendees').innerHTML = `${sorted.length}<span class="text-xs sm:text-lg font-bold text-teal-700 ml-1">명</span>`;
+      document.getElementById('totalAttendees').innerHTML = `${sorted.length}<span class="text-xs sm:text-lg font-bold text-slate-700 ml-1">명</span>`;
       document.getElementById('topAttendee').innerText = sorted[0] ? `${sorted[0][0]} (${sorted[0][1].count}회)` : '-';
 
       renderTable(sorted);
@@ -1265,9 +1311,9 @@
       tbody.innerHTML = '';
       memberList.forEach(([name, data], idx) => {
         let badgeHtml = `<span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs font-extrabold bg-slate-100 text-slate-800 border border-slate-200">${idx + 1}</span>`;
-        let rowBg = "hover:bg-emerald-50/50";
+        let rowBg = "hover:bg-slate-50";
 
-        if (idx === 0) { badgeHtml = '<span class="text-lg sm:text-2xl">🥇</span>'; rowBg = "bg-lime-50/70 hover:bg-lime-100/60"; }
+        if (idx === 0) { badgeHtml = '<span class="text-lg sm:text-2xl">🥇</span>'; rowBg = "bg-amber-50/50 hover:bg-amber-50"; }
         else if (idx === 1) { badgeHtml = '<span class="text-lg sm:text-2xl">🥈</span>'; }
         else if (idx === 2) { badgeHtml = '<span class="text-lg sm:text-2xl">🥉</span>'; }
 
@@ -1275,7 +1321,7 @@
           <td class="p-2.5 sm:p-4 text-center">${badgeHtml}</td>
           <td class="p-2.5 sm:p-4 font-extrabold text-slate-950 text-xs sm:text-base">${escapeHtml(name)}</td>
           <td class="p-2.5 sm:p-4 text-center"><span class="inline-block px-2.5 py-1 bg-slate-100 text-slate-800 rounded-lg text-[10px] sm:text-xs font-bold border border-slate-200">${data.lastDate}</span></td>
-          <td class="p-2.5 sm:p-4 font-black text-emerald-800 text-right pr-4 sm:pr-8 text-xs sm:text-base">${data.count}<span class="text-[10px] sm:text-xs font-bold text-slate-600 ml-1">회</span></td>
+          <td class="p-2.5 sm:p-4 font-black text-indigo-800 text-right pr-4 sm:pr-8 text-xs sm:text-base">${data.count}<span class="text-[10px] sm:text-xs font-bold text-slate-600 ml-1">회</span></td>
         </tr>`;
       });
     }
