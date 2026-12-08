@@ -320,7 +320,10 @@
       <!-- 선택된 일정 상세 + 기존 참가자 목록 + 참가 신청 입력창 -->
       <div id="modalEventDetailBody" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
 
-      <button onclick="closeDetailModal()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-xs shrink-0">닫기</button>
+      <!-- 하단 액션 영역 -->
+      <div id="modalFooterActions" class="flex gap-2 shrink-0">
+        <button onclick="closeDetailModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-xs">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -788,7 +791,7 @@
         const isToday = dateStr === todayStr;
         const dayOfWeek = new Date(y, m - 1, d).getDay();
         const numColor = isToday
-          ? 'text-slate-950 underline decoration-2 underline-offset-2'
+          ? 'text-slate-950'
           : (dayOfWeek === 0 ? 'text-rose-600' : dayOfWeek === 6 ? 'text-blue-700' : 'text-slate-900');
 
         const hasEvents = dayEvents.length > 0;
@@ -939,6 +942,60 @@
       renderDetailModalContent();
     }
 
+    function getManageableAttendees(evt) {
+      if (!evt || !Array.isArray(evt.attendees)) return [];
+      if (isAdminMode) return evt.attendees;
+      return evt.attendees.filter(att => att.ownerId && att.ownerId === clientOwnerId);
+    }
+
+    function renderModalFooter(evt) {
+      const footerEl = document.getElementById('modalFooterActions');
+      if (!footerEl) return;
+      const manageable = getManageableAttendees(evt);
+      const showModifyButton = manageable.length > 0;
+
+      footerEl.innerHTML = `
+        ${showModifyButton ? `
+          <button type="button" onclick="handleModifyCancelButtonClick('${evt.id}')" class="flex-1 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-black rounded-xl text-xs sm:text-sm border border-amber-300 transition shadow-2xs">수정 취소</button>
+        ` : ''}
+        <button type="button" onclick="closeDetailModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-xs">닫기</button>
+      `;
+    }
+
+    async function handleModifyCancelButtonClick(evtId) {
+      const evt = allEvents.find(e => e.id === evtId);
+      if (!evt) return;
+      const manageable = getManageableAttendees(evt);
+      if (manageable.length === 0) return;
+
+      let targetAtt = manageable[0];
+      if (manageable.length > 1) {
+        const listText = manageable.map((a, i) => `${i + 1}. ${a.name}`).join('\n');
+        const picked = prompt(`수정 또는 취소할 번호를 선택하세요:\n${listText}`, '1');
+        if (picked === null) return;
+        const idx = parseInt(picked.trim(), 10) - 1;
+        if (isNaN(idx) || idx < 0 || idx >= manageable.length) {
+          alert('올바른 번호를 입력해 주세요.');
+          return;
+        }
+        targetAtt = manageable[idx];
+      }
+
+      const actionChoice = prompt(
+        `'${targetAtt.name}' 신청 내역을 어떻게 할까요?\n1: 이름 수정\n2: 참가 취소`,
+        '1'
+      );
+      if (actionChoice === null) return;
+      const choice = actionChoice.trim();
+      if (choice === '1') {
+        await editAttendeeName(evtId, targetAtt.id);
+      } else if (choice === '2') {
+        await removeAttendee(evtId, targetAtt.id);
+      } else {
+        alert('1 또는 2를 입력해 주세요.');
+      }
+    }
+
     function renderDetailModalContent() {
       const dayEvents = getEventsByDate(activeModalDateStr);
       const tabsEl = document.getElementById('modalEventTabs');
@@ -983,21 +1040,10 @@
           아직 참가 신청자가 없습니다. 첫 번째로 신청해 보세요! 🎾
         </div>`;
       } else {
-        const itemsHtml = evt.attendees.map(att => {
-          const canManage = isAdminMode || (att.ownerId && att.ownerId === clientOwnerId);
-          return `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-              <span class="font-extrabold text-xs text-slate-950">${escapeHtml(att.name)}</span>
-              ${canManage ? `
-                <button type="button" onclick="editAttendeeName('${evt.id}', '${att.id}')" class="px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-950 text-[10px] font-black transition">수정</button>
-                <button type="button" onclick="removeAttendee('${evt.id}', '${att.id}')" class="px-1.5 py-0.5 rounded-md bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-[10px] font-black transition">취소</button>
-              ` : ''}
-            </div>
-          `;
-        }).join('');
+        const inlineNames = evt.attendees.map(att => escapeHtml(att.name)).join(', ');
         attendeesListHtml = `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap gap-1.5">
-            ${itemsHtml}
+          <div class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="font-extrabold text-xs sm:text-sm text-slate-950 leading-relaxed break-words whitespace-normal">${inlineNames}</p>
           </div>
         `;
       }
@@ -1024,7 +1070,7 @@
         <!-- 기존 참가자 현황 -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-slate-800">👥 현재 참가 신청 명단</span>
+            <span class="text-xs font-black text-slate-800">참가 신청 명단</span>
             <span class="text-xs font-extrabold ${isFull ? 'text-rose-700' : 'text-indigo-700'}">${countText}</span>
           </div>
           ${attendeesListHtml}
@@ -1042,10 +1088,12 @@
               <input type="text" id="joinNameInput" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-indigo-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500">
               <button onclick="joinEvent('${evt.id}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-xs sm:text-sm transition shrink-0 shadow-xs">신청</button>
             </div>
-            <p class="text-[10px] text-slate-600 font-medium">• 본인이 입력한 신청 내역 옆의 수정·취소 버튼으로 바로 변경할 수 있습니다.</p>
+            <p class="text-[10px] text-slate-600 font-medium">• 본인이 입력한 신청 내역이 있으면 아래 '수정 취소' 버튼으로 변경할 수 있습니다.</p>
           `}
         </div>
       `;
+
+      renderModalFooter(evt);
     }
 
     async function joinEvent(evtId) {
