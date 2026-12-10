@@ -456,7 +456,7 @@
     let isSubmitting = false;
     let modalZCounter = 60;
     let navigationHistoryStack = [{ type: "view", mode: "calendar" }];
-    let suppressNextPopstate = false;
+    let browserHistoryStepDepth = 0;
     let realtimeReconnectFn = null;
     let realtimeDisconnectFn = null;
 
@@ -466,36 +466,46 @@
     function ensureRootHistoryState() {
       try {
         if (!history.state || !history.state.terinNavRoot) {
-          history.replaceState({ terinNavRoot: true, stackLen: 1 }, "");
+          history.replaceState({ terinNavRoot: true, depth: 0 }, "");
         }
       } catch (e) {
         // 히스토리 API 접근 불가 환경 무시
       }
     }
 
-    function pushNavHistoryStep(stepObj) {
-      navigationHistoryStack.push(stepObj);
-      try {
-        history.pushState(
-          { terinNavStep: true, stackLen: navigationHistoryStack.length },
-          ""
-        );
-      } catch (e) {
-        // 히스토리 푸시 불가 환경 무시
+    function syncBrowserHistoryDepth() {
+      const targetDepth = Math.max(0, navigationHistoryStack.length - 1);
+      while (browserHistoryStepDepth < targetDepth) {
+        browserHistoryStepDepth += 1;
+        try {
+          history.pushState({ terinNavStep: true, depth: browserHistoryStepDepth }, "");
+        } catch (e) {
+          break;
+        }
       }
     }
 
-    function popMatchingNavHistoryStep(predicate) {
-      const idx = navigationHistoryStack.findIndex(predicate);
-      if (idx < 0) return;
-      navigationHistoryStack.splice(idx, 1);
-      if (history.state && history.state.terinNavStep) {
-        suppressNextPopstate = true;
-        try {
-          history.back();
-        } catch (e) {
-          suppressNextPopstate = false;
-        }
+    function pushNavHistoryStep(stepObj) {
+      navigationHistoryStack.push(stepObj);
+      syncBrowserHistoryDepth();
+    }
+
+    function replaceOrPushModalHistoryStep(modalId) {
+      const lastStep = navigationHistoryStack[navigationHistoryStack.length - 1];
+      if (lastStep && lastStep.type === "modal" && lastStep.modalId === "adminDateActionModal") {
+        navigationHistoryStack[navigationHistoryStack.length - 1] = { type: "modal", modalId };
+        syncBrowserHistoryDepth();
+        return;
+      }
+      pushNavHistoryStep({ type: "modal", modalId });
+    }
+
+    function removeNavHistoryModal(modalId) {
+      const idx = navigationHistoryStack.findIndex(
+        (s) => s.type === "modal" && s.modalId === modalId
+      );
+      if (idx >= 0) {
+        navigationHistoryStack.splice(idx, 1);
       }
     }
 
@@ -528,14 +538,18 @@
       modalEl.style.zIndex = "";
     }
 
-    function openTrackedModal(modalEl) {
+    function openTrackedModal(modalEl, replaceDateAction = false) {
       if (!modalEl) return;
       const wasHidden = modalEl.classList.contains("hidden");
       modalZCounter += 10;
       modalEl.style.zIndex = String(modalZCounter);
       modalEl.classList.remove("hidden");
       if (wasHidden) {
-        pushNavHistoryStep({ type: "modal", modalId: modalEl.id });
+        if (replaceDateAction) {
+          replaceOrPushModalHistoryStep(modalEl.id);
+        } else {
+          pushNavHistoryStep({ type: "modal", modalId: modalEl.id });
+        }
       }
     }
 
@@ -544,7 +558,7 @@
       const modalId = modalEl.id;
       closeModalByElement(modalEl);
       if (!fromPopstate) {
-        popMatchingNavHistoryStep((s) => s.type === "modal" && s.modalId === modalId);
+        removeNavHistoryModal(modalId);
       }
     }
 
@@ -566,39 +580,35 @@
     }
 
     window.addEventListener("popstate", () => {
-      if (suppressNextPopstate) {
-        suppressNextPopstate = false;
+      if (browserHistoryStepDepth > 0) {
+        browserHistoryStepDepth -= 1;
+      }
+
+      const topModal = getTopTrackedModal();
+      if (topModal) {
+        closeModalByElement(topModal);
+        removeNavHistoryModal(topModal.id);
+        syncBrowserHistoryDepth();
         return;
       }
 
-      if (navigationHistoryStack.length > 1) {
+      while (navigationHistoryStack.length > 1) {
         const popped = navigationHistoryStack.pop();
-        if (popped && popped.type === "modal") {
-          const targetModal = document.getElementById(popped.modalId);
-          if (targetModal && !targetModal.classList.contains("hidden")) {
-            closeModalByElement(targetModal);
-            return;
-          }
-        }
         if (popped && popped.type === "view") {
           const prevViewStep = [...navigationHistoryStack]
             .reverse()
             .find((s) => s.type === "view");
           const targetMode = prevViewStep ? prevViewStep.mode : "calendar";
           applyViewModeState(targetMode);
+          syncBrowserHistoryDepth();
           return;
         }
-      }
-
-      const topModal = getTopTrackedModal();
-      if (topModal) {
-        closeModalByElement(topModal);
-        return;
       }
 
       if (currentViewMode !== "calendar") {
         navigationHistoryStack = [{ type: "view", mode: "calendar" }];
         applyViewModeState("calendar");
+        syncBrowserHistoryDepth();
       }
     });
 
@@ -954,15 +964,17 @@
       document.getElementById("adminDateActionTitle").innerText = `${dateStr} 일정`;
 
       document.getElementById("btnViewExistingDateEvents").onclick = () => {
-        closeAdminDateActionModal();
+        closeModalByElement(modalEl);
         if (dayEvents && dayEvents.length > 0) {
-          openDetailModal(dateStr, dayEvents[0].id);
+          openDetailModal(dateStr, dayEvents[0].id, true);
+        } else {
+          removeNavHistoryModal("adminDateActionModal");
         }
       };
 
       document.getElementById("btnAddNewDateEvent").onclick = () => {
-        closeAdminDateActionModal();
-        openCreateEventModal(dateStr);
+        closeModalByElement(modalEl);
+        openCreateEventModal(dateStr, true);
       };
 
       openTrackedModal(modalEl);
@@ -990,7 +1002,7 @@
       }
     }
 
-    function openCreateEventModal(prefillDate) {
+    function openCreateEventModal(prefillDate, replaceDateAction = false) {
       if (!isAdminMode) return;
 
       const now = new Date();
@@ -1007,7 +1019,7 @@
       capInput.value = "4";
       capInput.dataset.autoFilled = "1";
       document.getElementById("formEventNote").value = "";
-      openTrackedModal(document.getElementById("eventFormModal"));
+      openTrackedModal(document.getElementById("eventFormModal"), replaceDateAction);
     }
 
     function openEditEventModal(evtId) {
@@ -1545,7 +1557,7 @@
     // ==========================================
     // 일정 상세 모달 & 참가 신청 / 50:50 칩 선택 / 수정 / 취소
     // ==========================================
-    function openDetailModal(dateStr, eventId) {
+    function openDetailModal(dateStr, eventId, replaceDateAction = false) {
       activeModalDateStr = dateStr;
       selectedAttendeeId = null;
       editingAttendeeTarget = null;
@@ -1561,7 +1573,7 @@
       const parts = dateStr.split("-");
       document.getElementById("modalDateTitle").innerText = `${parts[0]}년 ${parseInt(parts[1], 10)}월 ${parseInt(parts[2], 10)}일 모임`;
       renderDetailModalContent();
-      openTrackedModal(document.getElementById("eventDetailModal"));
+      openTrackedModal(document.getElementById("eventDetailModal"), replaceDateAction);
     }
 
     function closeDetailModal() {
