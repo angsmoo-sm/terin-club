@@ -126,9 +126,9 @@
 
         <div class="flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto min-w-0">
           <div class="inline-flex bg-slate-100 p-0.5 sm:p-1 rounded-xl border border-slate-200 shrink-0">
-            <button type="button" onclick="setViewMode('calendar')" id="btnModeCalendar" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs whitespace-nowrap cursor-pointer">월간보기</button>
-            <button type="button" onclick="setViewMode('list')" id="btnModeList" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap cursor-pointer">일정보기</button>
-            <button type="button" onclick="setViewMode('my')" id="btnModeMy" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer">
+            <button type="button" onclick="setViewMode('calendar', true)" id="btnModeCalendar" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs whitespace-nowrap cursor-pointer">월간보기</button>
+            <button type="button" onclick="setViewMode('list', true)" id="btnModeList" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap cursor-pointer">일정보기</button>
+            <button type="button" onclick="setViewMode('my', true)" id="btnModeMy" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer">
               <span>My일정</span>
               <span id="myEventsCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-black bg-emerald-700 text-white leading-tight">0</span>
             </button>
@@ -225,7 +225,7 @@
     </div>
   </div>
 
-  <!-- [모달 1] 관리자 비밀번호 입력 모달 -->
+  <!-- [모달 1] 관리자 비밀번호 입력 모달 (히스토리 스택 제외) -->
   <div id="adminAuthModal" data-modal-backdrop onclick="if(event.target===this) closeAdminAuthModal()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-2xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-slate-200 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -432,11 +432,11 @@
       "2028-10-04": true
     };
 
-    const MODAL_IDS = [
+    // 관리자 비밀번호 팝업(#adminAuthModal)은 이동 히스토리에서 제외
+    const TRACKED_MODAL_IDS = [
       "customDialogModal",
       "eventFormModal",
       "adminDateActionModal",
-      "adminAuthModal",
       "eventDetailModal"
     ];
 
@@ -455,18 +455,54 @@
     let editingAttendeeTarget = null;
     let isSubmitting = false;
     let modalZCounter = 60;
-    let modalHistoryDepth = 0;
-    let ignoringPopstate = false;
+    let navigationHistoryStack = [{ type: "view", mode: "calendar" }];
+    let suppressNextPopstate = false;
     let realtimeReconnectFn = null;
     let realtimeDisconnectFn = null;
 
     // ==========================================
-    // 팝업 적층(z-index), 뒤로가기 이력 및 커스텀 안내/확인 모달
+    // 이동 히스토리(역순 복귀, 월간보기 루트 종료, 비번 팝업 제외)
     // ==========================================
-    function getTopVisibleModal() {
+    function ensureRootHistoryState() {
+      try {
+        if (!history.state || !history.state.terinNavRoot) {
+          history.replaceState({ terinNavRoot: true, stackLen: 1 }, "");
+        }
+      } catch (e) {
+        // 히스토리 API 접근 불가 환경 무시
+      }
+    }
+
+    function pushNavHistoryStep(stepObj) {
+      navigationHistoryStack.push(stepObj);
+      try {
+        history.pushState(
+          { terinNavStep: true, stackLen: navigationHistoryStack.length },
+          ""
+        );
+      } catch (e) {
+        // 히스토리 푸시 불가 환경 무시
+      }
+    }
+
+    function popMatchingNavHistoryStep(predicate) {
+      const idx = navigationHistoryStack.findIndex(predicate);
+      if (idx < 0) return;
+      navigationHistoryStack.splice(idx, 1);
+      if (history.state && history.state.terinNavStep) {
+        suppressNextPopstate = true;
+        try {
+          history.back();
+        } catch (e) {
+          suppressNextPopstate = false;
+        }
+      }
+    }
+
+    function getTopTrackedModal() {
       let topEl = null;
       let highestZ = -1;
-      MODAL_IDS.forEach((id) => {
+      TRACKED_MODAL_IDS.forEach((id) => {
         const el = document.getElementById(id);
         if (!el || el.classList.contains("hidden")) return;
         const z = parseInt(el.style.zIndex || "0", 10);
@@ -478,93 +514,91 @@
       return topEl;
     }
 
-    function pushModalHistoryEntry() {
-      try {
-        history.pushState({ terinModal: true, depth: modalHistoryDepth + 1 }, "");
-        modalHistoryDepth += 1;
-      } catch (e) {
-        // 히스토리 푸시 불가 환경 무시
-      }
-    }
-
-    function consumeModalHistoryEntryOnManualClose() {
-      if (modalHistoryDepth <= 0) return;
-      modalHistoryDepth -= 1;
-      if (history.state && history.state.terinModal) {
-        ignoringPopstate = true;
-        try {
-          history.back();
-        } catch (e) {
-          ignoringPopstate = false;
-        }
-      }
-    }
-
-    function closeModalByElement(modalEl, fromPopstate = false) {
+    function closeModalByElement(modalEl) {
       if (!modalEl || modalEl.classList.contains("hidden")) return;
       const id = modalEl.id;
-      if (id === "customDialogModal") {
-        hideModalEl(modalEl, fromPopstate);
-        return;
-      }
-      if (id === "eventFormModal") {
-        hideModalEl(modalEl, fromPopstate);
-        return;
-      }
-      if (id === "adminDateActionModal") {
-        hideModalEl(modalEl, fromPopstate);
-        return;
-      }
-      if (id === "adminAuthModal") {
-        hideModalEl(modalEl, fromPopstate);
-        return;
-      }
       if (id === "eventDetailModal") {
         activeModalDateStr = null;
         activeModalEventId = null;
         selectedAttendeeId = null;
         editingAttendeeTarget = null;
         autoFilledJoinNameBackup = "";
-        hideModalEl(modalEl, fromPopstate);
       }
+      modalEl.classList.add("hidden");
+      modalEl.style.zIndex = "";
     }
 
-    function bringModalToTop(modalEl) {
+    function openTrackedModal(modalEl) {
       if (!modalEl) return;
       const wasHidden = modalEl.classList.contains("hidden");
       modalZCounter += 10;
       modalEl.style.zIndex = String(modalZCounter);
       modalEl.classList.remove("hidden");
       if (wasHidden) {
-        pushModalHistoryEntry();
+        pushNavHistoryStep({ type: "modal", modalId: modalEl.id });
       }
     }
 
-    function hideModalEl(modalEl, fromPopstate = false) {
+    function closeTrackedModal(modalEl, fromPopstate = false) {
+      if (!modalEl || modalEl.classList.contains("hidden")) return;
+      const modalId = modalEl.id;
+      closeModalByElement(modalEl);
+      if (!fromPopstate) {
+        popMatchingNavHistoryStep((s) => s.type === "modal" && s.modalId === modalId);
+      }
+    }
+
+    function openAdminAuthModal() {
+      const modalEl = document.getElementById("adminAuthModal");
+      const input = document.getElementById("adminPasswordInput");
+      input.value = "";
+      modalZCounter += 10;
+      modalEl.style.zIndex = String(modalZCounter);
+      modalEl.classList.remove("hidden");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeAdminAuthModal() {
+      const modalEl = document.getElementById("adminAuthModal");
       if (!modalEl) return;
-      const wasVisible = !modalEl.classList.contains("hidden");
       modalEl.classList.add("hidden");
       modalEl.style.zIndex = "";
-      if (wasVisible && !fromPopstate) {
-        consumeModalHistoryEntryOnManualClose();
-      }
     }
 
     window.addEventListener("popstate", () => {
-      if (ignoringPopstate) {
-        ignoringPopstate = false;
+      if (suppressNextPopstate) {
+        suppressNextPopstate = false;
         return;
       }
-      if (modalHistoryDepth > 0) {
-        modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+
+      if (navigationHistoryStack.length > 1) {
+        const popped = navigationHistoryStack.pop();
+        if (popped && popped.type === "modal") {
+          const targetModal = document.getElementById(popped.modalId);
+          if (targetModal && !targetModal.classList.contains("hidden")) {
+            closeModalByElement(targetModal);
+            return;
+          }
+        }
+        if (popped && popped.type === "view") {
+          const prevViewStep = [...navigationHistoryStack]
+            .reverse()
+            .find((s) => s.type === "view");
+          const targetMode = prevViewStep ? prevViewStep.mode : "calendar";
+          applyViewModeState(targetMode);
+          return;
+        }
       }
-      const topModal = getTopVisibleModal();
+
+      const topModal = getTopTrackedModal();
       if (topModal) {
-        closeModalByElement(topModal, true);
+        closeModalByElement(topModal);
         return;
       }
+
       if (currentViewMode !== "calendar") {
-        setViewMode("calendar");
+        navigationHistoryStack = [{ type: "view", mode: "calendar" }];
+        applyViewModeState("calendar");
       }
     });
 
@@ -581,11 +615,11 @@
         okBtn.innerText = "확인";
         okBtn.className = "px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-black rounded-xl text-xs sm:text-sm transition cursor-pointer";
         okBtn.onclick = () => {
-          hideModalEl(modalEl);
+          closeTrackedModal(modalEl);
           resolve(true);
         };
         btnWrap.appendChild(okBtn);
-        bringModalToTop(modalEl);
+        openTrackedModal(modalEl);
       });
     }
 
@@ -602,7 +636,7 @@
         cancelBtn.innerText = cancelText;
         cancelBtn.className = "px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs sm:text-sm transition cursor-pointer";
         cancelBtn.onclick = () => {
-          hideModalEl(modalEl);
+          closeTrackedModal(modalEl);
           resolve(false);
         };
 
@@ -613,13 +647,13 @@
           ? "px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-xl text-xs sm:text-sm transition cursor-pointer"
           : "px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-black rounded-xl text-xs sm:text-sm transition cursor-pointer";
         okBtn.onclick = () => {
-          hideModalEl(modalEl);
+          closeTrackedModal(modalEl);
           resolve(true);
         };
 
         btnWrap.appendChild(cancelBtn);
         btnWrap.appendChild(okBtn);
-        bringModalToTop(modalEl);
+        openTrackedModal(modalEl);
       });
     }
 
@@ -627,6 +661,7 @@
     // 초기화 및 실시간 동기화
     // ==========================================
     window.addEventListener("DOMContentLoaded", () => {
+      ensureRootHistoryState();
       initClientIdentity();
       initMonthSwipe();
       initModalEventSwipe();
@@ -862,15 +897,8 @@
         refreshAll();
         if (activeModalDateStr) renderDetailModalContent();
       } else {
-        const input = document.getElementById("adminPasswordInput");
-        input.value = "";
-        bringModalToTop(document.getElementById("adminAuthModal"));
-        setTimeout(() => input.focus(), 50);
+        openAdminAuthModal();
       }
-    }
-
-    function closeAdminAuthModal() {
-      hideModalEl(document.getElementById("adminAuthModal"));
     }
 
     function handleAdminPinInput(input) {
@@ -937,11 +965,11 @@
         openCreateEventModal(dateStr);
       };
 
-      bringModalToTop(modalEl);
+      openTrackedModal(modalEl);
     }
 
     function closeAdminDateActionModal() {
-      hideModalEl(document.getElementById("adminDateActionModal"));
+      closeTrackedModal(document.getElementById("adminDateActionModal"));
     }
 
     // ==========================================
@@ -979,7 +1007,7 @@
       capInput.value = "4";
       capInput.dataset.autoFilled = "1";
       document.getElementById("formEventNote").value = "";
-      bringModalToTop(document.getElementById("eventFormModal"));
+      openTrackedModal(document.getElementById("eventFormModal"));
     }
 
     function openEditEventModal(evtId) {
@@ -1000,11 +1028,11 @@
       capInput.value = currentCapStr;
       capInput.dataset.autoFilled = "0";
       document.getElementById("formEventNote").value = evt.note || "";
-      bringModalToTop(document.getElementById("eventFormModal"));
+      openTrackedModal(document.getElementById("eventFormModal"));
     }
 
     function closeEventFormModal() {
-      hideModalEl(document.getElementById("eventFormModal"));
+      closeTrackedModal(document.getElementById("eventFormModal"));
     }
 
     async function submitEventForm() {
@@ -1116,7 +1144,7 @@
       target.classList.add(dir > 0 ? "slide-next" : "slide-prev");
     }
 
-    function setViewMode(mode) {
+    function applyViewModeState(mode) {
       currentViewMode = mode;
       const activeCls = "px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs whitespace-nowrap cursor-pointer";
       const inactiveCls = "px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap cursor-pointer";
@@ -1126,6 +1154,21 @@
       document.getElementById("btnModeMy").className = (mode === "my" ? activeCls : inactiveCls) + " inline-flex items-center gap-1";
 
       renderCalendarSection();
+    }
+
+    function setViewMode(mode, recordHistory = false) {
+      if (mode === currentViewMode) {
+        applyViewModeState(mode);
+        return;
+      }
+      applyViewModeState(mode);
+      if (recordHistory) {
+        if (mode === "calendar") {
+          navigationHistoryStack = [{ type: "view", mode: "calendar" }];
+        } else {
+          pushNavHistoryStep({ type: "view", mode });
+        }
+      }
     }
 
     function changeMonth(dir) {
@@ -1518,16 +1561,11 @@
       const parts = dateStr.split("-");
       document.getElementById("modalDateTitle").innerText = `${parts[0]}년 ${parseInt(parts[1], 10)}월 ${parseInt(parts[2], 10)}일 모임`;
       renderDetailModalContent();
-      bringModalToTop(document.getElementById("eventDetailModal"));
+      openTrackedModal(document.getElementById("eventDetailModal"));
     }
 
     function closeDetailModal() {
-      activeModalDateStr = null;
-      activeModalEventId = null;
-      selectedAttendeeId = null;
-      editingAttendeeTarget = null;
-      autoFilledJoinNameBackup = "";
-      hideModalEl(document.getElementById("eventDetailModal"));
+      closeTrackedModal(document.getElementById("eventDetailModal"));
     }
 
     function selectModalEventTab(evtId) {
