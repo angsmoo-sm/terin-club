@@ -43,18 +43,22 @@
       border: 1px solid #e2e8f0;
       box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05);
     }
-    .calendar-day-box {
-      min-height: 74px;
-      height: 74px;
-    }
-    @media (min-width: 640px) {
-      .calendar-day-box {
-        min-height: 118px;
-        height: 118px;
-      }
-    }
     .attendee-chip-fixed {
       height: 36px;
+    }
+    @keyframes slideFromRight {
+      from { opacity: 0.35; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideFromLeft {
+      from { opacity: 0.35; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .slide-next {
+      animation: slideFromRight 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide-prev {
+      animation: slideFromLeft 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
@@ -108,26 +112,40 @@
     </section>
 
     <!-- 1. 월별 모임 일정표 -->
-    <div class="surface-card p-2.5 sm:p-7 rounded-2xl sm:rounded-3xl space-y-3 sm:space-y-4">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-200 pb-3 sm:pb-4 gap-2.5 px-1 sm:px-0">
-        <div class="space-y-0.5">
+    <div id="calendarCardSection" class="surface-card p-2.5 sm:p-7 rounded-2xl sm:rounded-3xl space-y-3 sm:space-y-4 select-none touch-pan-y">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-200 pb-3 sm:pb-4 gap-2 px-1 sm:px-0">
+        <div class="space-y-0.5 min-w-0">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
             <h2 id="calendarTitle" class="text-sm sm:text-xl font-black text-slate-900 truncate">모임 일정표</h2>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-600 font-bold pl-4">💡 일정을 클릭하면 기존 참가자를 확인하고 바로 참가 신청할 수 있어요!</p>
+          <p class="text-[11px] sm:text-xs text-slate-600 font-bold pl-4">
+            <span class="sm:hidden">💡 좌우로 밀어 월을 넘기고, 일정을 눌러 참가 신청하세요!</span>
+            <span class="hidden sm:inline">💡 일정을 클릭하면 기존 참가자를 확인하고 바로 참가 신청할 수 있어요!</span>
+          </p>
         </div>
 
-        <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
-            <button type="button" onclick="setViewMode('calendar')" id="btnModeCalendar" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs flex items-center gap-1 cursor-pointer">📅 월간보기</button>
-            <button type="button" onclick="setViewMode('list')" id="btnModeList" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-700 hover:text-slate-950 flex items-center gap-1 cursor-pointer">📋 일정보기</button>
+        <div class="flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto min-w-0">
+          <div class="inline-flex bg-slate-100 p-0.5 sm:p-1 rounded-xl border border-slate-200 shrink-0">
+            <button type="button" onclick="setViewMode('calendar')" id="btnModeCalendar" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs whitespace-nowrap cursor-pointer">월간보기</button>
+            <button type="button" onclick="setViewMode('list')" id="btnModeList" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap cursor-pointer">일정보기</button>
+            <button type="button" onclick="setViewMode('my')" id="btnModeMy" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer">
+              <span>내 신청</span>
+              <span id="myEventsCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-black bg-emerald-700 text-white leading-tight">0</span>
+            </button>
           </div>
 
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-emerald-50/60 text-slate-800 font-extrabold rounded-xl flex items-center justify-center border border-slate-200 transition text-xs sm:text-sm cursor-pointer">◀</button>
-            <button type="button" onclick="goToday()" class="px-2.5 h-8 sm:h-10 bg-white hover:bg-emerald-50/60 text-emerald-900 font-extrabold rounded-xl flex items-center justify-center border border-slate-200 transition text-[11px] sm:text-xs cursor-pointer">오늘</button>
-            <button type="button" onclick="changeMonth(1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-emerald-50/60 text-slate-800 font-extrabold rounded-xl flex items-center justify-center border border-slate-200 transition text-xs sm:text-sm cursor-pointer">▶</button>
+          <!-- 모바일: 내 신청과 오늘 사이 현재 조회 월(YYYY.MM) 표시 -->
+          <span id="mobileMonthIndicator" class="sm:hidden text-[11px] font-black text-slate-700 tracking-tight whitespace-nowrap shrink-0 px-0.5">2026.12</span>
+
+          <!-- 모바일: 오늘 버튼 -->
+          <button type="button" onclick="goToday()" class="sm:hidden px-2.5 h-8 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold rounded-xl flex items-center justify-center border border-emerald-200 transition text-[11px] whitespace-nowrap shrink-0 cursor-pointer">오늘</button>
+
+          <!-- PC: < 오늘 > 화살표 포함 날짜 이동 컨트롤 -->
+          <div class="hidden sm:flex items-center gap-1 shrink-0">
+            <button type="button" onclick="changeMonth(-1)" aria-label="이전 달" class="w-9 h-9 bg-white hover:bg-emerald-50/60 text-slate-800 font-extrabold rounded-xl flex items-center justify-center border border-slate-200 transition text-xs cursor-pointer">&lt;</button>
+            <button type="button" onclick="goToday()" class="px-3 h-9 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold rounded-xl flex items-center justify-center border border-emerald-200 transition text-xs whitespace-nowrap cursor-pointer">오늘</button>
+            <button type="button" onclick="changeMonth(1)" aria-label="다음 달" class="w-9 h-9 bg-white hover:bg-emerald-50/60 text-slate-800 font-extrabold rounded-xl flex items-center justify-center border border-slate-200 transition text-xs cursor-pointer">&gt;</button>
           </div>
         </div>
       </div>
@@ -247,7 +265,7 @@
     </div>
   </div>
 
-  <!-- [모달 3] 관리자 일정 등록/수정 모달 -->
+  <!-- [모달 3] 관리자 일정 등록/수정 모달 (정시 드롭다운 적용, '(정시)' 문구 삭제) -->
   <div id="eventFormModal" data-modal-backdrop onclick="if(event.target===this) closeEventFormModal()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-2xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl p-5 max-w-md w-full shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -265,38 +283,32 @@
           </div>
           <div>
             <label class="block font-extrabold text-rose-600 mb-1">시작 시간</label>
-            <div class="grid grid-cols-2 gap-1.5">
-              <select id="formEventHour" aria-label="시작 시 (24시간제)" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
-                <option value="00">00시</option>
-                <option value="01">01시</option>
-                <option value="02">02시</option>
-                <option value="03">03시</option>
-                <option value="04">04시</option>
-                <option value="05">05시</option>
-                <option value="06">06시</option>
-                <option value="07">07시</option>
-                <option value="08">08시</option>
-                <option value="09">09시</option>
-                <option value="10">10시</option>
-                <option value="11">11시</option>
-                <option value="12">12시</option>
-                <option value="13">13시</option>
-                <option value="14">14시</option>
-                <option value="15">15시</option>
-                <option value="16">16시</option>
-                <option value="17">17시</option>
-                <option value="18">18시</option>
-                <option value="19" selected>19시</option>
-                <option value="20">20시</option>
-                <option value="21">21시</option>
-                <option value="22">22시</option>
-                <option value="23">23시</option>
-              </select>
-              <select id="formEventMinute" aria-label="시작 분" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
-                <option value="00" selected>00분</option>
-                <option value="30">30분</option>
-              </select>
-            </div>
+            <select id="formEventHour" aria-label="시작 시간" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="00">00시</option>
+              <option value="01">01시</option>
+              <option value="02">02시</option>
+              <option value="03">03시</option>
+              <option value="04">04시</option>
+              <option value="05">05시</option>
+              <option value="06">06시</option>
+              <option value="07">07시</option>
+              <option value="08">08시</option>
+              <option value="09">09시</option>
+              <option value="10">10시</option>
+              <option value="11">11시</option>
+              <option value="12">12시</option>
+              <option value="13">13시</option>
+              <option value="14">14시</option>
+              <option value="15">15시</option>
+              <option value="16">16시</option>
+              <option value="17">17시</option>
+              <option value="18">18시</option>
+              <option value="19" selected>19시</option>
+              <option value="20">20시</option>
+              <option value="21">21시</option>
+              <option value="22">22시</option>
+              <option value="23">23시</option>
+            </select>
           </div>
         </div>
 
@@ -353,7 +365,7 @@
     </div>
   </div>
 
-  <!-- [모달 5] 커스텀 안내 / 확인 팝업 모달 (브라우저 기본 alert/confirm 대체) -->
+  <!-- [모달 5] 커스텀 안내 / 확인 팝업 모달 -->
   <div id="customDialogModal" data-modal-backdrop class="fixed inset-0 bg-slate-950/50 backdrop-blur-2xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-slate-200 space-y-4">
       <div class="space-y-1.5">
@@ -426,10 +438,11 @@
 
     let clientOwnerId = "";
     let lastSavedName = "";
+    let autoFilledJoinNameBackup = "";
     let isAdminMode = false;
     let allEvents = [];
     let lastEventsHash = "";
-    let currentViewMode = "calendar";
+    let currentViewMode = "calendar"; // 'calendar' | 'list' | 'my'
     let currentViewDate = new Date();
     let activeModalDateStr = null;
     let activeModalEventId = null;
@@ -514,11 +527,13 @@
     // ==========================================
     window.onload = async () => {
       initClientIdentity();
+      initMonthSwipe();
 
       const now = new Date();
       const currentYM = fmtYM(now);
       document.getElementById("startMonthInput").value = currentYM;
       document.getElementById("endMonthInput").value = currentYM;
+      updateMobileMonthIndicator();
 
       await syncFromFirebase(true);
 
@@ -582,17 +597,15 @@
 
     function setTimePickerValue(timeStr) {
       const raw = (timeStr || "19:00").trim();
-      const [hPart, mPart] = raw.split(":");
-      const hourVal = String(parseInt(hPart || "19", 10) || 0).padStart(2, "0");
-      const minVal = mPart === "30" ? "30" : "00";
-      document.getElementById("formEventHour").value = hourVal;
-      document.getElementById("formEventMinute").value = minVal;
+      const [hPart] = raw.split(":");
+      const parsedHour = parseInt(hPart || "19", 10);
+      const safeHour = Number.isFinite(parsedHour) && parsedHour >= 0 && parsedHour <= 23 ? parsedHour : 19;
+      document.getElementById("formEventHour").value = String(safeHour).padStart(2, "0");
     }
 
     function getTimePickerValue() {
       const hourVal = document.getElementById("formEventHour").value || "19";
-      const minVal = document.getElementById("formEventMinute").value || "00";
-      return `${hourVal}:${minVal}`;
+      return `${hourVal}:00`;
     }
 
     function formatDisplayTime(timeStr) {
@@ -633,6 +646,18 @@
         unique.push(clean);
       });
       return unique;
+    }
+
+    function isMyAttendee(att) {
+      if (!att) return false;
+      if (att.ownerId && att.ownerId === clientOwnerId) return true;
+      if (!att.ownerId && lastSavedName && att.name && att.name.trim() === lastSavedName) return true;
+      return false;
+    }
+
+    function isMyEvent(evt) {
+      if (!evt || !Array.isArray(evt.attendees)) return false;
+      return evt.attendees.some((att) => isMyAttendee(att));
     }
 
     async function syncFromFirebase(forceRender = false) {
@@ -696,7 +721,30 @@
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     }
 
+    function updateMobileMonthIndicator() {
+      const indicator = document.getElementById("mobileMonthIndicator");
+      if (!indicator) return;
+      const y = currentViewDate.getFullYear();
+      const m = String(currentViewDate.getMonth() + 1).padStart(2, "0");
+      indicator.innerText = `${y}.${m}`;
+    }
+
+    function updateMyEventsCountBadge() {
+      const badge = document.getElementById("myEventsCountBadge");
+      if (!badge) return;
+      const prefix = `${currentViewDate.getFullYear()}-${String(currentViewDate.getMonth() + 1).padStart(2, "0")}`;
+      const myCount = allEvents.filter((e) => e.date.startsWith(prefix) && isMyEvent(e)).length;
+      if (myCount > 0) {
+        badge.innerText = String(myCount);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
     function refreshAll() {
+      updateMobileMonthIndicator();
+      updateMyEventsCountBadge();
       renderCalendarSection();
       processStatsData();
     }
@@ -931,27 +979,68 @@
     }
 
     // ==========================================
-    // 일정표 렌더링 (월간보기 & 일정보기)
+    // 화면 모드 전환 & 좌우 스와이프 슬라이드 애니메이션
     // ==========================================
+    function triggerCalendarSlideAnimation(dir) {
+      const target = document.getElementById("calendarDisplayContainer");
+      if (!target) return;
+      target.classList.remove("slide-next", "slide-prev");
+      void target.offsetWidth;
+      target.classList.add(dir > 0 ? "slide-next" : "slide-prev");
+    }
+
     function setViewMode(mode) {
       currentViewMode = mode;
-      document.getElementById("btnModeCalendar").className = mode === "calendar"
-        ? "px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs flex items-center gap-1 cursor-pointer"
-        : "px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-700 hover:text-slate-950 flex items-center gap-1 cursor-pointer";
-      document.getElementById("btnModeList").className = mode === "list"
-        ? "px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs flex items-center gap-1 cursor-pointer"
-        : "px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-700 hover:text-slate-950 flex items-center gap-1 cursor-pointer";
+      const activeCls = "px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs whitespace-nowrap cursor-pointer";
+      const inactiveCls = "px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap cursor-pointer";
+
+      document.getElementById("btnModeCalendar").className = mode === "calendar" ? activeCls : inactiveCls;
+      document.getElementById("btnModeList").className = mode === "list" ? activeCls : inactiveCls;
+      document.getElementById("btnModeMy").className = (mode === "my" ? activeCls : inactiveCls) + " inline-flex items-center gap-1";
+
       renderCalendarSection();
     }
 
     function changeMonth(dir) {
       currentViewDate.setMonth(currentViewDate.getMonth() + dir);
-      renderCalendarSection();
+      refreshAll();
+      triggerCalendarSlideAnimation(dir);
     }
 
     function goToday() {
-      currentViewDate = new Date();
-      renderCalendarSection();
+      const prevYM = currentViewDate.getFullYear() * 12 + currentViewDate.getMonth();
+      const now = new Date();
+      const nextYM = now.getFullYear() * 12 + now.getMonth();
+      currentViewDate = now;
+      refreshAll();
+      if (prevYM !== nextYM) {
+        triggerCalendarSlideAnimation(nextYM > prevYM ? 1 : -1);
+      }
+    }
+
+    function initMonthSwipe() {
+      const card = document.getElementById("calendarCardSection");
+      if (!card) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      card.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      card.addEventListener("touchend", (e) => {
+        if (!tracking || e.changedTouches.length !== 1) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          changeMonth(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
     }
 
     function getEventsByDate(dateStr) {
@@ -960,34 +1049,96 @@
         .sort((a, b) => a.time.localeCompare(b.time));
     }
 
+    // 24시간 2시간 단위(12구간) 배지 색상 — 16시~20시 피크 구간 대비 강조
     function getTimeBadgeStyle(timeStr) {
-      const hour = parseInt((timeStr || "19:00").split(":")[0], 10);
+      const rawHour = parseInt((timeStr || "19:00").split(":")[0], 10);
+      const hour = Number.isFinite(rawHour) ? ((rawHour % 24) + 24) % 24 : 19;
+
+      if (hour < 2) {
+        return {
+          bg: "bg-indigo-50/90 hover:bg-indigo-100 text-slate-900 border border-indigo-200/70",
+          timeColor: "text-indigo-800"
+        };
+      }
+      if (hour < 4) {
+        return {
+          bg: "bg-violet-50/90 hover:bg-violet-100 text-slate-900 border border-violet-200/70",
+          timeColor: "text-violet-800"
+        };
+      }
+      if (hour < 6) {
+        return {
+          bg: "bg-fuchsia-50/90 hover:bg-fuchsia-100 text-slate-900 border border-fuchsia-200/70",
+          timeColor: "text-fuchsia-800"
+        };
+      }
+      if (hour < 8) {
+        return {
+          bg: "bg-sky-50/90 hover:bg-sky-100 text-slate-900 border border-sky-200/70",
+          timeColor: "text-sky-800"
+        };
+      }
+      if (hour < 10) {
+        return {
+          bg: "bg-teal-50/90 hover:bg-teal-100 text-slate-900 border border-teal-200/70",
+          timeColor: "text-teal-800"
+        };
+      }
       if (hour < 12) {
         return {
-          bg: "bg-sky-50/80 hover:bg-sky-100/80 text-slate-900 border border-sky-200/60",
-          pill: "bg-emerald-700 text-white",
-          timeColor: "text-sky-800"
+          bg: "bg-cyan-50/90 hover:bg-cyan-100 text-slate-900 border border-cyan-200/70",
+          timeColor: "text-cyan-800"
+        };
+      }
+      if (hour < 14) {
+        return {
+          bg: "bg-amber-50/90 hover:bg-amber-100 text-slate-900 border border-amber-200/70",
+          timeColor: "text-amber-800"
+        };
+      }
+      if (hour < 16) {
+        return {
+          bg: "bg-orange-50/90 hover:bg-orange-100 text-slate-900 border border-orange-200/70",
+          timeColor: "text-orange-800"
         };
       }
       if (hour < 18) {
         return {
-          bg: "bg-amber-50/80 hover:bg-amber-100/80 text-slate-900 border border-amber-200/60",
-          pill: "bg-emerald-700 text-white",
-          timeColor: "text-amber-800"
+          bg: "bg-yellow-50/95 hover:bg-yellow-100 text-slate-900 border border-yellow-300/80",
+          timeColor: "text-yellow-800"
+        };
+      }
+      if (hour < 20) {
+        return {
+          bg: "bg-emerald-50/95 hover:bg-emerald-100 text-slate-900 border border-emerald-300/80",
+          timeColor: "text-emerald-800"
+        };
+      }
+      if (hour < 22) {
+        return {
+          bg: "bg-blue-50/95 hover:bg-blue-100 text-slate-900 border border-blue-300/80",
+          timeColor: "text-blue-800"
         };
       }
       return {
-        bg: "bg-emerald-50/80 hover:bg-emerald-100/80 text-slate-900 border border-emerald-200/70",
-        pill: "bg-emerald-700 text-white",
-        timeColor: "text-emerald-800"
+        bg: "bg-rose-50/90 hover:bg-rose-100 text-slate-900 border border-rose-200/70",
+        timeColor: "text-rose-800"
       };
     }
 
     function renderCalendarSection() {
-      if (currentViewMode === "calendar") renderMonthCalendarView();
-      else renderScheduleListView();
+      if (currentViewMode === "calendar") {
+        renderMonthCalendarView();
+      } else if (currentViewMode === "my") {
+        renderScheduleListView(true);
+      } else {
+        renderScheduleListView(false);
+      }
     }
 
+    // ==========================================
+    // 월간보기 렌더링 (일정 2개 기본/여백 없음, 3개 이상 월 전체 높이 자동 확장)
+    // ==========================================
     function renderMonthCalendarView() {
       const y = currentViewDate.getFullYear();
       const m = currentViewDate.getMonth() + 1;
@@ -1007,16 +1158,36 @@
       const firstDay = new Date(y, m - 1, 1).getDay();
       const lastDate = new Date(y, m, 0).getDate();
       const todayStr = getTodayDateStr();
+      const monthPrefix = `${y}-${String(m).padStart(2, "0")}`;
+
+      const monthEventsMap = {};
+      let maxEventsInMonth = 0;
+
+      for (let d = 1; d <= lastDate; d++) {
+        const dStr = `${monthPrefix}-${String(d).padStart(2, "0")}`;
+        const list = getEventsByDate(dStr);
+        monthEventsMap[dStr] = list;
+        if (list.length > maxEventsInMonth) {
+          maxEventsInMonth = list.length;
+        }
+      }
+
+      const effectiveRows = Math.max(2, maxEventsInMonth);
+      const isMobile = window.innerWidth < 640;
+      const cellMinHeight = isMobile
+        ? (20 + effectiveRows * 19 + 4)
+        : (26 + effectiveRows * 24 + 6);
 
       for (let i = 0; i < firstDay; i++) {
         const empty = document.createElement("div");
-        empty.className = "calendar-day-box bg-slate-100/70 rounded-md sm:rounded-xl border border-slate-200/70 opacity-60";
+        empty.style.minHeight = `${cellMinHeight}px`;
+        empty.className = "bg-slate-100/70 rounded-md sm:rounded-xl border border-slate-200/70 opacity-60";
         grid.appendChild(empty);
       }
 
       for (let d = 1; d <= lastDate; d++) {
-        const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const dayEvents = getEventsByDate(dateStr);
+        const dateStr = `${monthPrefix}-${String(d).padStart(2, "0")}`;
+        const dayEvents = monthEventsMap[dateStr] || [];
         const dayCell = document.createElement("div");
         const isToday = dateStr === todayStr;
         const dayOfWeek = new Date(y, m - 1, d).getDay();
@@ -1029,7 +1200,8 @@
         const hasEvents = dayEvents.length > 0;
         const clickable = hasEvents || isAdminMode;
 
-        dayCell.className = `calendar-day-box ${isToday ? "border-2 border-emerald-700" : "border border-slate-200"} bg-white p-1 sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left transition overflow-hidden space-y-1 ${clickable ? "cursor-pointer hover:bg-emerald-50/30" : ""}`;
+        dayCell.style.minHeight = `${cellMinHeight}px`;
+        dayCell.className = `${isToday ? "border-2 border-emerald-700" : "border border-slate-200"} bg-white p-1 sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left transition overflow-hidden gap-1 ${clickable ? "cursor-pointer hover:bg-emerald-50/30" : ""}`;
 
         if (clickable) {
           dayCell.onclick = () => {
@@ -1043,32 +1215,29 @@
           };
         }
 
-        const cellHTML = `<div class="flex items-center justify-between leading-none">
+        const cellHTML = `<div class="flex items-center justify-between leading-none shrink-0">
           <span class="font-black text-[11px] sm:text-sm ${numColor}">${d}</span>
         </div>`;
 
-        let eventsHTML = `<div class="space-y-0.5 sm:space-y-1 w-full flex flex-col overflow-hidden">`;
-        dayEvents.slice(0, 2).forEach((evt) => {
+        let eventsHTML = `<div class="flex flex-col gap-[2px] sm:gap-1 w-full">`;
+        dayEvents.forEach((evt) => {
           const style = getTimeBadgeStyle(evt.time);
           const countText = evt.capacity > 0 ? `${evt.attendees.length}/${evt.capacity}명` : `${evt.attendees.length}명`;
           const courtText = getEventCourtLabel(evt);
           const hourLabel = formatHourLabel(evt.time);
           const mobileCompact = formatMobileCompactLabel(evt);
+          const mineBadge = isMyEvent(evt) ? " ring-1 ring-emerald-600/60" : "";
 
-          eventsHTML += `<div class="${style.bg} px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] leading-tight font-extrabold truncate transition">
-            <div class="sm:hidden truncate">
+          eventsHTML += `<div class="shrink-0 h-[17px] sm:h-[21px] ${style.bg}${mineBadge} px-1 sm:px-1.5 rounded-md text-[10px] sm:text-[11px] leading-none font-extrabold flex items-center overflow-hidden transition">
+            <div class="sm:hidden truncate w-full">
               <span class="font-black ${style.timeColor}">${escapeHtml(mobileCompact)}</span>
             </div>
-            <div class="hidden sm:flex items-center justify-between gap-1">
+            <div class="hidden sm:flex items-center justify-between gap-1 w-full">
               <span class="truncate"><span class="font-black ${style.timeColor}">${escapeHtml(hourLabel)}</span> <span class="text-slate-500 font-bold">/</span> <span class="text-slate-900 font-black">${escapeHtml(courtText)}</span></span>
               <span class="shrink-0 text-[10px] font-bold text-slate-700">${countText}</span>
             </div>
           </div>`;
         });
-
-        if (dayEvents.length > 2) {
-          eventsHTML += `<div class="text-[9px] sm:text-[10px] font-bold text-slate-600 pl-0.5">+${dayEvents.length - 2}개 더보기</div>`;
-        }
         eventsHTML += `</div>`;
 
         dayCell.innerHTML = cellHTML + eventsHTML;
@@ -1079,26 +1248,42 @@
       container.appendChild(grid);
     }
 
-    function renderScheduleListView() {
+    // ==========================================
+    // 일정보기 & 내 신청 렌더링
+    // - 왼쪽 날짜 박스 고정, 상단 배지 행은 우측 신청하기/정원마감 버튼 위쪽 끝까지 확장
+    // - 좌측(시간·예약자 + 코트 정보) / 우측(모집정원 배지) 배치
+    // - 코트 배지는 내용 길이만큼 배경을 감싸고 길 때만 말줄임(...)
+    // - 참가자 명단('참가자:' 접두사 제거, 2줄 기본 & 초과 시 카드 높이 확장)
+    // ==========================================
+    function renderScheduleListView(onlyMine = false) {
       const y = currentViewDate.getFullYear();
       const m = currentViewDate.getMonth() + 1;
-      document.getElementById("calendarTitle").innerText = `${y}년 ${m}월 테린선수촌 일정표`;
+      document.getElementById("calendarTitle").innerText = onlyMine
+        ? `${y}년 ${m}월 내 신청 일정`
+        : `${y}년 ${m}월 테린선수촌 일정표`;
 
       const container = document.getElementById("calendarDisplayContainer");
       container.innerHTML = "";
 
       const targetPrefix = `${y}-${String(m).padStart(2, "0")}`;
       const filtered = allEvents
-        .filter((e) => e.date.startsWith(targetPrefix))
+        .filter((e) => {
+          if (!e.date.startsWith(targetPrefix)) return false;
+          if (onlyMine && !isMyEvent(e)) return false;
+          return true;
+        })
         .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-slate-600 font-semibold text-xs sm:text-sm">해당 월에 등록된 모임 일정이 없습니다.</div>`;
+        const emptyMsg = onlyMine
+          ? `${y}년 ${m}월에 신청한 일정이 없습니다.`
+          : `${y}년 ${m}월에 등록된 모임 일정이 없습니다.`;
+        container.innerHTML = `<div class="text-center py-10 text-slate-600 font-semibold text-xs sm:text-sm">${emptyMsg}</div>`;
         return;
       }
 
       const listWrapper = document.createElement("div");
-      listWrapper.className = "space-y-2 max-h-[460px] overflow-y-auto pr-1";
+      listWrapper.className = "space-y-2.5 max-h-[540px] overflow-y-auto pr-1";
       const weekDays = ["일", "월", "화", "수", "목", "금", "토"];
       const todayStr = getTodayDateStr();
 
@@ -1106,40 +1291,93 @@
         const [gY, gM, gD] = evt.date.split("-").map(Number);
         const dateObj = new Date(gY, gM - 1, gD);
         const isToday = evt.date === todayStr;
-        const style = getTimeBadgeStyle(evt.time);
-        const countLabel = evt.capacity > 0 ? `${evt.attendees.length} / ${evt.capacity}명` : `${evt.attendees.length}명 신청`;
-        const courtText = getEventCourtLabel(evt);
+        const isFull = evt.capacity > 0 && evt.attendees.length >= evt.capacity;
+
         const hourLabel = formatHourLabel(evt.time);
-        const namesPreview = evt.attendees.length > 0
-          ? evt.attendees.map((a) => a.name).join(", ")
-          : "아직 신청자가 없습니다";
+        const hostTrimmed = (evt.host || "").trim();
+        const badge1Text = hostTrimmed ? `${hourLabel} · ${hostTrimmed}` : hourLabel;
+        const badge2Text = getEventCourtLabel(evt);
+        const badge3Text = evt.capacity > 0 ? `${evt.attendees.length} / ${evt.capacity}명` : `${evt.attendees.length}명`;
+        const badge3Style = isFull
+          ? "bg-rose-100 text-rose-800 border-rose-200"
+          : "bg-sky-100 text-sky-900 border-sky-200";
+
+        let attendeesContentHtml = "";
+        if (evt.attendees.length === 0) {
+          attendeesContentHtml = `<span class="text-slate-400 font-medium">아직 신청자가 없습니다</span>`;
+        } else {
+          attendeesContentHtml = evt.attendees
+            .map((a) => {
+              if (isMyAttendee(a)) {
+                return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-950 font-extrabold">${escapeHtml(a.name)}</span>`;
+              }
+              return `<span class="text-slate-800 font-bold">${escapeHtml(a.name)}</span>`;
+            })
+            .join(`<span class="text-slate-400 font-semibold">, </span>`);
+        }
+
+        const actionBtnLabel = isFull ? "정원마감" : "신청하기";
+        const actionBtnStyle = isFull
+          ? "bg-slate-200 hover:bg-slate-300 text-slate-700"
+          : "bg-emerald-700 hover:bg-emerald-800 text-white";
 
         const item = document.createElement("div");
         item.onclick = () => openDetailModal(evt.date, evt.id);
-        item.className = `p-3 sm:p-4 bg-white hover:bg-emerald-50/30 ${isToday ? "border-2 border-emerald-700" : "border border-slate-200"} rounded-xl sm:rounded-2xl flex items-center justify-between gap-3 transition cursor-pointer`;
+        item.className = `p-3 sm:p-4 bg-white hover:bg-emerald-50/30 ${isToday ? "border-2 border-emerald-700" : "border border-slate-200"} rounded-xl sm:rounded-2xl flex items-start gap-2.5 sm:gap-3 transition cursor-pointer`;
 
         item.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center text-slate-900 shrink-0">
-              <span class="text-[9px] font-extrabold text-slate-600">${weekDays[dateObj.getDay()]}</span>
-              <span class="text-sm sm:text-base font-black text-slate-900 leading-none">${dateObj.getDate()}</span>
-            </div>
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="inline-block px-2 py-0.5 ${style.pill} rounded-md text-[10px] sm:text-xs font-black">${escapeHtml(hourLabel)}</span>
-                ${evt.host ? `<span class="inline-block px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md text-[10px] sm:text-xs font-bold">예약자: ${escapeHtml(evt.host)}</span>` : ""}
-                <span class="inline-block px-2 py-0.5 bg-slate-100 text-slate-900 rounded-md text-[10px] sm:text-xs font-extrabold">${countLabel}</span>
+          <div class="w-10 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center text-slate-900 shrink-0 mt-0.5">
+            <span class="text-[10px] font-extrabold text-slate-600 leading-tight">${weekDays[dateObj.getDay()]}</span>
+            <span class="text-sm sm:text-base font-black text-slate-900 leading-tight">${dateObj.getDate()}</span>
+          </div>
+
+          <div class="flex-1 min-w-0 space-y-2">
+            <!-- 상단 배지 행: 날짜 박스 오른쪽부터 신청하기/정원마감 버튼 위쪽 끝까지 확장, 모집정원 배지 우측 끝 정렬 -->
+            <div class="flex items-center justify-between gap-1.5 flex-nowrap overflow-hidden w-full">
+              <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-nowrap overflow-hidden">
+                <span class="inline-flex items-center px-2 py-1 bg-emerald-700 text-white rounded-lg text-[10px] sm:text-xs font-black leading-none whitespace-nowrap shrink-0">${escapeHtml(badge1Text)}</span>
+                <span class="inline-flex items-center min-w-0 px-2 py-1 bg-amber-100 text-amber-950 border border-amber-200 rounded-lg text-[10px] sm:text-xs font-black leading-none overflow-hidden"><span class="truncate block">${escapeHtml(badge2Text)}</span></span>
               </div>
-              <p class="font-black text-xs sm:text-base text-slate-950 truncate">${escapeHtml(courtText)}</p>
-              <p class="text-[11px] text-slate-700 font-medium truncate">참가자: ${escapeHtml(namesPreview)}</p>
+              <span class="inline-flex items-center px-2 py-1 border rounded-lg text-[10px] sm:text-xs font-extrabold leading-none whitespace-nowrap shrink-0 ${badge3Style}">${escapeHtml(badge3Text)}</span>
+            </div>
+
+            <!-- 하단 본문: 좌측 참가자 명단(2줄 기본, 초과 시 카드 높이 확장) + 우측 신청하기/정원마감 버튼 -->
+            <div class="flex items-center justify-between gap-2.5 min-w-0">
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="min-h-[2.75rem] sm:min-h-[3.1rem] text-[13px] sm:text-[15px] leading-snug flex flex-wrap items-center gap-x-1 gap-y-1">
+                  ${attendeesContentHtml}
+                </div>
+                ${evt.note ? `<p class="text-[11px] text-slate-500 font-semibold leading-snug">📌 ${escapeHtml(evt.note)}</p>` : ""}
+              </div>
+
+              <div class="shrink-0 flex items-center self-center">
+                <button type="button" class="px-3 py-2 ${actionBtnStyle} font-black rounded-xl text-[11px] sm:text-xs transition whitespace-nowrap cursor-pointer">${actionBtnLabel}</button>
+              </div>
             </div>
           </div>
-          <span class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-black rounded-xl text-[11px] sm:text-xs shrink-0">신청하기</span>
         `;
         listWrapper.appendChild(item);
       });
 
       container.appendChild(listWrapper);
+    }
+
+    // ==========================================
+    // 참가자 이름 입력 칸 포커스 시 자동 비움 / 블러 시 복원
+    // ==========================================
+    function handleJoinNameFocus(inputEl) {
+      if (inputEl.dataset.autoFilled === "1" && inputEl.value.trim() !== "") {
+        autoFilledJoinNameBackup = inputEl.value;
+        inputEl.value = "";
+        inputEl.dataset.autoFilled = "0";
+      }
+    }
+
+    function handleJoinNameBlur(inputEl) {
+      if (inputEl.value.trim() === "" && autoFilledJoinNameBackup) {
+        inputEl.value = autoFilledJoinNameBackup;
+        inputEl.dataset.autoFilled = "1";
+      }
     }
 
     // ==========================================
@@ -1149,6 +1387,8 @@
       activeModalDateStr = dateStr;
       selectedAttendeeId = null;
       editingAttendeeTarget = null;
+      autoFilledJoinNameBackup = lastSavedName || "";
+
       const dayEvents = getEventsByDate(dateStr);
       if (dayEvents.length === 0) return;
 
@@ -1167,6 +1407,7 @@
       activeModalEventId = null;
       selectedAttendeeId = null;
       editingAttendeeTarget = null;
+      autoFilledJoinNameBackup = "";
       hideModalEl(document.getElementById("eventDetailModal"));
     }
 
@@ -1174,14 +1415,8 @@
       activeModalEventId = evtId;
       selectedAttendeeId = null;
       editingAttendeeTarget = null;
+      autoFilledJoinNameBackup = lastSavedName || "";
       renderDetailModalContent();
-    }
-
-    function isMyAttendee(att) {
-      if (!att) return false;
-      if (att.ownerId && att.ownerId === clientOwnerId) return true;
-      if (!att.ownerId && lastSavedName && att.name && att.name.trim() === lastSavedName) return true;
-      return false;
     }
 
     function getSelectableAttendees(evt) {
@@ -1381,6 +1616,9 @@
       }
 
       const prefillName = lastSavedName || "";
+      autoFilledJoinNameBackup = prefillName;
+      const hasAutoFillAttr = prefillName ? "1" : "0";
+
       const joinSectionHtml = isEditingThisEvent ? "" : `
         <div class="pt-2 border-t border-slate-200 space-y-2">
           <label class="block text-xs font-black text-slate-900">✍️ 참가 신청 (이름 또는 닉네임 입력)</label>
@@ -1390,10 +1628,22 @@
             </div>
           ` : `
             <div class="flex gap-1.5">
-              <input type="text" id="joinNameInput" lang="ko" inputmode="text" value="${escapeHtml(prefillName)}" placeholder="이름 또는 닉네임" onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')" class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-emerald-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
+              <input
+                type="text"
+                id="joinNameInput"
+                lang="ko"
+                inputmode="text"
+                data-auto-filled="${hasAutoFillAttr}"
+                value="${escapeHtml(prefillName)}"
+                placeholder="이름 또는 닉네임"
+                onfocus="handleJoinNameFocus(this)"
+                onblur="handleJoinNameBlur(this)"
+                onkeydown="if(event.key==='Enter') joinEvent('${evt.id}')"
+                class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-emerald-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600"
+              >
               <button type="button" onclick="joinEvent('${evt.id}')" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-black rounded-xl text-xs sm:text-sm transition shrink-0 cursor-pointer">신청</button>
             </div>
-            <p class="text-[10px] text-slate-600 font-medium">• ${isAdminMode ? "관리자 모드: 참가자 명단을 선택한 뒤 하단 '수정' 또는 '신청 취소' 버튼을 누르세요." : "본인 신청 명단을 선택한 뒤 하단 '수정' 또는 '신청 취소' 버튼을 누르세요."}</p>
+            <p class="text-[10px] text-slate-600 font-medium">• 이름 칸을 누르면 자동 입력된 이름이 지워지고 바로 입력할 수 있습니다.</p>
           `}
         </div>
       `;
@@ -1487,6 +1737,8 @@
         if (!cancelSyncRes.ok) throw new Error("취소 명단 갱신 실패");
 
         saveLastName(name);
+        autoFilledJoinNameBackup = name;
+        if (input) input.dataset.autoFilled = "0";
         selectedAttendeeId = attId;
         await syncFromFirebase(true);
       } catch (err) {
@@ -1527,6 +1779,7 @@
 
         if (!isAdminMode || isMyAttendee(att)) {
           saveLastName(trimmed);
+          autoFilledJoinNameBackup = trimmed;
         }
         editingAttendeeTarget = null;
         await syncFromFirebase(true);
@@ -1678,6 +1931,12 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
     }
+
+    window.addEventListener("resize", () => {
+      if (currentViewMode === "calendar") {
+        renderMonthCalendarView();
+      }
+    });
   </script>
 </body>
 </html>
