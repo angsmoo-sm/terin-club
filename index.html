@@ -83,7 +83,6 @@
 
       <!-- 우측 버튼 -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="manualSync()" title="새로고침" class="w-8 h-8 sm:w-10 sm:h-10 bg-white hover:bg-emerald-50 text-emerald-950 font-black rounded-xl text-xs sm:text-sm border border-emerald-200/70 transition flex items-center justify-center cursor-pointer">🔄</button>
         <button type="button" id="btnAdminToggle" onclick="handleAdminButtonClick()" class="px-2.5 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-emerald-50 text-emerald-950 font-black rounded-xl text-[11px] sm:text-xs border border-emerald-200/70 transition flex items-center gap-1 cursor-pointer">
           <span>🔒</span><span id="btnAdminText">관리자 모드</span>
         </button>
@@ -101,7 +100,7 @@
           <button type="button" onclick="openCreateEventModal()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-black rounded-xl text-xs transition flex items-center gap-1 cursor-pointer">
             ➕ 새 일정 등록
           </button>
-          <button type="button" onclick="exportJsonData()" class="px-3 py-2 bg-white hover:bg-slate-50 text-slate-800 font-bold rounded-xl text-xs border border-slate-300 transition cursor-pointer">
+          <button type="button" onclick="exportJsonData()" class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-800 font-bold rounded-xl text-xs border border-slate-300 transition cursor-pointer">
             📤 백업 내보내기
           </button>
         </div>
@@ -262,9 +261,9 @@
     </div>
   </div>
 
-  <!-- [모달 3] 관리자 일정 등록/수정 모달 (정시 드롭다운 적용, '(정시)' 문구 삭제) -->
-  <div id="eventFormModal" data-modal-backdrop onclick="if(event.target===this) closeEventFormModal()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-2xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-5 max-w-md w-full shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
+  <!-- [모달 3] 관리자 일정 등록/수정 모달 -->
+  <div id="eventFormModal" data-modal-backdrop onclick="if(event.target===this) closeEventFormModal()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-md w-full shadow-2xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <h3 id="eventFormModalTitle" class="text-base sm:text-lg font-black text-slate-900">➕ 테린선수촌 새 일정 등록</h3>
         <button type="button" onclick="closeEventFormModal()" class="text-slate-600 hover:text-slate-900 font-bold text-sm cursor-pointer">✕</button>
@@ -273,14 +272,14 @@
       <input type="hidden" id="editEventIdInput" value="">
 
       <div class="space-y-3 text-xs sm:text-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block font-extrabold text-rose-600 mb-1">날짜 선택</label>
-            <input type="date" id="formEventDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
+        <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+          <div class="min-w-0">
+            <label class="block font-extrabold text-rose-600 mb-1 truncate">날짜 선택</label>
+            <input type="date" id="formEventDate" class="w-full min-w-0 px-2 sm:px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-[11px] sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
           </div>
-          <div>
-            <label class="block font-extrabold text-rose-600 mb-1">시작 시간</label>
-            <select id="formEventHour" aria-label="시작 시간" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
+          <div class="min-w-0">
+            <label class="block font-extrabold text-rose-600 mb-1 truncate">시작 시간</label>
+            <select id="formEventHour" aria-label="시작 시간" class="w-full min-w-0 px-2 sm:px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
               <option value="00">00시</option>
               <option value="01">01시</option>
               <option value="02">02시</option>
@@ -309,25 +308,25 @@
           </div>
         </div>
 
-        <div>
+        <div class="min-w-0">
           <label class="block font-extrabold text-rose-600 mb-1">코트 정보</label>
-          <input type="text" id="formEventCourt" placeholder="예: 오음 7코트 / 오음 7,8코트" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
+          <input type="text" id="formEventCourt" placeholder="예: 오음 7코트 / 오음 7,8코트" class="w-full min-w-0 px-2.5 sm:px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-extrabold text-slate-800 mb-1">예약자</label>
-            <input type="text" id="formEventHost" placeholder="예: 테린이" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
+        <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+          <div class="min-w-0">
+            <label class="block font-extrabold text-slate-800 mb-1 truncate">예약자</label>
+            <input type="text" id="formEventHost" placeholder="예: 테린이" class="w-full min-w-0 px-2.5 sm:px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
           </div>
-          <div>
-            <label class="block font-extrabold text-rose-600 mb-1">모집 인원</label>
-            <input type="number" id="formEventCapacity" min="0" value="4" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
+          <div class="min-w-0">
+            <label class="block font-extrabold text-rose-600 mb-1 truncate">모집 인원</label>
+            <input type="number" id="formEventCapacity" min="0" value="4" class="w-full min-w-0 px-2.5 sm:px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 font-bold outline-none focus:ring-2 focus:ring-emerald-600">
           </div>
         </div>
 
-        <div>
+        <div class="min-w-0">
           <label class="block font-extrabold text-slate-800 mb-1">공지 / 참가비</label>
-          <input type="text" id="formEventNote" placeholder="예: 캔볼 지참, 참가비 5,000원" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium outline-none focus:ring-2 focus:ring-emerald-600">
+          <input type="text" id="formEventNote" placeholder="예: 캔볼 지참, 참가비 5,000원" class="w-full min-w-0 px-2.5 sm:px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 font-medium outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
       </div>
 
@@ -353,7 +352,7 @@
       <div id="modalEventTabs" class="flex gap-1.5 overflow-x-auto pb-1 shrink-0"></div>
 
       <!-- 선택된 일정 상세 + 참가자 명단 + 취소 명단 + 참가 신청 / 인라인 수정 입력창 -->
-      <div id="modalEventDetailBody" class="space-y-3 overflow-y-auto pr-1 pb-1 flex-1 min-h-0"></div>
+      <div id="modalEventDetailBody" class="space-y-3 overflow-y-auto pr-1 pb-1 flex-1 min-h-0 touch-pan-y"></div>
 
       <!-- 하단 액션 영역 (닫기 왼쪽: 수정 / 신청 취소) -->
       <div id="modalFooterActions" class="flex gap-2 pt-2 border-t border-slate-100 shrink-0 bg-white">
@@ -447,6 +446,8 @@
     let editingAttendeeTarget = null;
     let isSubmitting = false;
     let modalZCounter = 60;
+    let realtimeReconnectFn = null;
+    let realtimeDisconnectFn = null;
 
     // ==========================================
     // 팝업 적층(z-index) 및 커스텀 안내/확인 모달
@@ -522,21 +523,16 @@
     // ==========================================
     // 초기화 및 실시간 동기화
     // ==========================================
-    window.onload = async () => {
+    window.addEventListener("DOMContentLoaded", () => {
       initClientIdentity();
       initMonthSwipe();
+      initModalEventSwipe();
 
       const now = new Date();
       const currentYM = fmtYM(now);
       document.getElementById("startMonthInput").value = currentYM;
       document.getElementById("endMonthInput").value = currentYM;
-
-      await syncFromFirebase(true);
-
-      setInterval(() => {
-        if (!isSubmitting) syncFromFirebase(false);
-      }, 3000);
-    };
+    });
 
     function initClientIdentity() {
       let savedId = localStorage.getItem(STORAGE_OWNER_ID_KEY);
@@ -569,7 +565,11 @@
 
     async function manualSync() {
       setSyncBadge("syncing");
-      await syncFromFirebase(true);
+      if (typeof realtimeReconnectFn === "function") {
+        realtimeReconnectFn();
+      } else {
+        await syncFromFirebase(true);
+      }
     }
 
     function setSyncBadge(state) {
@@ -581,6 +581,9 @@
       } else if (state === "syncing") {
         badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-amber-200 text-amber-950 shrink-0";
         badge.innerText = "⏳ 동기화 중";
+      } else if (state === "paused") {
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-slate-200 text-slate-800 shrink-0";
+        badge.innerText = "⏸ 대기 중";
       } else {
         badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-rose-200 text-rose-950 shrink-0";
         badge.innerText = "⚠️ 연결 확인";
@@ -656,57 +659,60 @@
       return evt.attendees.some((att) => isMyAttendee(att));
     }
 
+    function applyRawEventsSnapshot(data, forceRender = false) {
+      const parsedList = [];
+      if (data && typeof data === "object") {
+        Object.entries(data).forEach(([evtId, evt]) => {
+          if (!evt || !evt.date) return;
+          const attList = [];
+          if (evt.attendees && typeof evt.attendees === "object") {
+            Object.entries(evt.attendees).forEach(([attId, att]) => {
+              if (att && att.name) {
+                attList.push({
+                  id: attId,
+                  name: String(att.name).trim(),
+                  ownerId: att.ownerId || "",
+                  createdAt: att.createdAt || 0
+                });
+              }
+            });
+            attList.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          }
+          const courtLabel = (evt.court || evt.title || "코트 미정").trim();
+          parsedList.push({
+            id: evtId,
+            date: evt.date,
+            time: evt.time || "19:00",
+            court: courtLabel,
+            host: evt.host || "",
+            capacity: evt.capacity === undefined || evt.capacity === null ? 4 : Number(evt.capacity),
+            note: evt.note || "",
+            attendees: attList,
+            canceledNames: normalizeCanceledNames(evt.canceledNames)
+          });
+        });
+      }
+
+      const nextHash = JSON.stringify(parsedList);
+      setSyncBadge("online");
+
+      if (forceRender || nextHash !== lastEventsHash) {
+        lastEventsHash = nextHash;
+        allEvents = parsedList;
+        refreshAll();
+        const activeId = document.activeElement?.id;
+        if (activeModalDateStr && activeId !== "joinNameInput" && activeId !== "inlineEditNameInput") {
+          renderDetailModalContent();
+        }
+      }
+    }
+
     async function syncFromFirebase(forceRender = false) {
       try {
         const res = await fetch(`${DB_BASE_URL}/events.json`);
         if (!res.ok) throw new Error("Firebase 통신 오류");
         const data = await res.json();
-
-        const parsedList = [];
-        if (data && typeof data === "object") {
-          Object.entries(data).forEach(([evtId, evt]) => {
-            if (!evt || !evt.date) return;
-            const attList = [];
-            if (evt.attendees && typeof evt.attendees === "object") {
-              Object.entries(evt.attendees).forEach(([attId, att]) => {
-                if (att && att.name) {
-                  attList.push({
-                    id: attId,
-                    name: String(att.name).trim(),
-                    ownerId: att.ownerId || "",
-                    createdAt: att.createdAt || 0
-                  });
-                }
-              });
-              attList.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            }
-            const courtLabel = (evt.court || evt.title || "코트 미정").trim();
-            parsedList.push({
-              id: evtId,
-              date: evt.date,
-              time: evt.time || "19:00",
-              court: courtLabel,
-              host: evt.host || "",
-              capacity: evt.capacity === undefined || evt.capacity === null ? 4 : Number(evt.capacity),
-              note: evt.note || "",
-              attendees: attList,
-              canceledNames: normalizeCanceledNames(evt.canceledNames)
-            });
-          });
-        }
-
-        const nextHash = JSON.stringify(parsedList);
-        setSyncBadge("online");
-
-        if (forceRender || nextHash !== lastEventsHash) {
-          lastEventsHash = nextHash;
-          allEvents = parsedList;
-          refreshAll();
-          const activeId = document.activeElement?.id;
-          if (activeModalDateStr && activeId !== "joinNameInput" && activeId !== "inlineEditNameInput") {
-            renderDetailModalContent();
-          }
-        }
+        applyRawEventsSnapshot(data, forceRender);
       } catch (err) {
         console.error(err);
         setSyncBadge("error");
@@ -1034,87 +1040,79 @@
       }, { passive: true });
     }
 
+    function initModalEventSwipe() {
+      const detailBody = document.getElementById("modalEventDetailBody");
+      if (!detailBody) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      detailBody.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1 || !activeModalDateStr) return;
+        const dayEvents = getEventsByDate(activeModalDateStr);
+        if (dayEvents.length < 2) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      detailBody.addEventListener("touchend", (e) => {
+        if (!tracking || e.changedTouches.length !== 1 || !activeModalDateStr) return;
+        tracking = false;
+        const dayEvents = getEventsByDate(activeModalDateStr);
+        if (dayEvents.length < 2) return;
+
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          const currentIdx = dayEvents.findIndex((evt) => evt.id === activeModalEventId);
+          const safeIdx = currentIdx >= 0 ? currentIdx : 0;
+          const nextIdx = dx < 0
+            ? (safeIdx + 1) % dayEvents.length
+            : (safeIdx - 1 + dayEvents.length) % dayEvents.length;
+          selectModalEventTab(dayEvents[nextIdx].id);
+        }
+      }, { passive: true });
+    }
+
     function getEventsByDate(dateStr) {
       return allEvents
         .filter((e) => e.date === dateStr)
         .sort((a, b) => a.time.localeCompare(b.time));
     }
 
-    // 24시간 2시간 단위(12구간) 배지 색상 — 16시~20시 피크 구간 대비 강조
+    // 1시간 단위(00~23시, 총 24구간) 배지 색상 — 17~21시 조화 컬러 적용
+    const HOURLY_BADGE_STYLES = {
+      0:  { bg: "bg-slate-50 hover:bg-slate-100 text-slate-900 border border-slate-200/80", timeColor: "text-slate-600" },
+      1:  { bg: "bg-indigo-50/70 hover:bg-indigo-100/80 text-slate-900 border border-indigo-200/60", timeColor: "text-indigo-700" },
+      2:  { bg: "bg-violet-50/70 hover:bg-violet-100/80 text-slate-900 border border-violet-200/60", timeColor: "text-violet-700" },
+      3:  { bg: "bg-purple-50/70 hover:bg-purple-100/80 text-slate-900 border border-purple-200/60", timeColor: "text-purple-700" },
+      4:  { bg: "bg-fuchsia-50/70 hover:bg-fuchsia-100/80 text-slate-900 border border-fuchsia-200/60", timeColor: "text-fuchsia-700" },
+      5:  { bg: "bg-pink-50/70 hover:bg-pink-100/80 text-slate-900 border border-pink-200/60", timeColor: "text-pink-700" },
+      6:  { bg: "bg-rose-50/70 hover:bg-rose-100/80 text-slate-900 border border-rose-200/60", timeColor: "text-rose-700" },
+      7:  { bg: "bg-orange-50/75 hover:bg-orange-100/85 text-slate-900 border border-orange-200/70", timeColor: "text-orange-700" },
+      8:  { bg: "bg-amber-50/75 hover:bg-amber-100/85 text-slate-900 border border-amber-200/70", timeColor: "text-amber-700" },
+      9:  { bg: "bg-yellow-50/75 hover:bg-yellow-100/85 text-slate-900 border border-yellow-200/70", timeColor: "text-yellow-700" },
+      10: { bg: "bg-lime-50/75 hover:bg-lime-100/85 text-slate-900 border border-lime-200/70", timeColor: "text-lime-700" },
+      11: { bg: "bg-emerald-50/75 hover:bg-emerald-100/85 text-slate-900 border border-emerald-200/70", timeColor: "text-emerald-700" },
+      12: { bg: "bg-teal-50/75 hover:bg-teal-100/85 text-slate-900 border border-teal-200/70", timeColor: "text-teal-700" },
+      13: { bg: "bg-cyan-50/75 hover:bg-cyan-100/85 text-slate-900 border border-cyan-200/70", timeColor: "text-cyan-700" },
+      14: { bg: "bg-sky-50/75 hover:bg-sky-100/85 text-slate-900 border border-sky-200/70", timeColor: "text-sky-700" },
+      15: { bg: "bg-blue-50/75 hover:bg-blue-100/85 text-slate-900 border border-blue-200/70", timeColor: "text-blue-700" },
+      16: { bg: "bg-stone-50 hover:bg-stone-100 text-slate-900 border border-stone-200/80", timeColor: "text-stone-700" },
+      17: { bg: "bg-amber-50 hover:bg-amber-100 text-slate-900 border border-amber-200", timeColor: "text-amber-900" },
+      18: { bg: "bg-emerald-50 hover:bg-emerald-100 text-slate-900 border border-emerald-200", timeColor: "text-emerald-900" },
+      19: { bg: "bg-sky-50 hover:bg-sky-100 text-slate-900 border border-sky-200", timeColor: "text-sky-900" },
+      20: { bg: "bg-teal-50 hover:bg-teal-100 text-slate-900 border border-teal-200", timeColor: "text-teal-900" },
+      21: { bg: "bg-indigo-50 hover:bg-indigo-100 text-slate-900 border border-indigo-200", timeColor: "text-indigo-900" },
+      22: { bg: "bg-purple-50/75 hover:bg-purple-100/85 text-slate-900 border border-purple-200/70", timeColor: "text-purple-700" },
+      23: { bg: "bg-slate-50 hover:bg-slate-100 text-slate-900 border border-slate-200/80", timeColor: "text-slate-700" }
+    };
+
     function getTimeBadgeStyle(timeStr) {
       const rawHour = parseInt((timeStr || "19:00").split(":")[0], 10);
       const hour = Number.isFinite(rawHour) ? ((rawHour % 24) + 24) % 24 : 19;
-
-      if (hour < 2) {
-        return {
-          bg: "bg-indigo-50/90 hover:bg-indigo-100 text-slate-900 border border-indigo-200/70",
-          timeColor: "text-indigo-800"
-        };
-      }
-      if (hour < 4) {
-        return {
-          bg: "bg-violet-50/90 hover:bg-violet-100 text-slate-900 border border-violet-200/70",
-          timeColor: "text-violet-800"
-        };
-      }
-      if (hour < 6) {
-        return {
-          bg: "bg-fuchsia-50/90 hover:bg-fuchsia-100 text-slate-900 border border-fuchsia-200/70",
-          timeColor: "text-fuchsia-800"
-        };
-      }
-      if (hour < 8) {
-        return {
-          bg: "bg-sky-50/90 hover:bg-sky-100 text-slate-900 border border-sky-200/70",
-          timeColor: "text-sky-800"
-        };
-      }
-      if (hour < 10) {
-        return {
-          bg: "bg-teal-50/90 hover:bg-teal-100 text-slate-900 border border-teal-200/70",
-          timeColor: "text-teal-800"
-        };
-      }
-      if (hour < 12) {
-        return {
-          bg: "bg-cyan-50/90 hover:bg-cyan-100 text-slate-900 border border-cyan-200/70",
-          timeColor: "text-cyan-800"
-        };
-      }
-      if (hour < 14) {
-        return {
-          bg: "bg-amber-50/90 hover:bg-amber-100 text-slate-900 border border-amber-200/70",
-          timeColor: "text-amber-800"
-        };
-      }
-      if (hour < 16) {
-        return {
-          bg: "bg-orange-50/90 hover:bg-orange-100 text-slate-900 border border-orange-200/70",
-          timeColor: "text-orange-800"
-        };
-      }
-      if (hour < 18) {
-        return {
-          bg: "bg-yellow-50/95 hover:bg-yellow-100 text-slate-900 border border-yellow-300/80",
-          timeColor: "text-yellow-800"
-        };
-      }
-      if (hour < 20) {
-        return {
-          bg: "bg-emerald-50/95 hover:bg-emerald-100 text-slate-900 border border-emerald-300/80",
-          timeColor: "text-emerald-800"
-        };
-      }
-      if (hour < 22) {
-        return {
-          bg: "bg-blue-50/95 hover:bg-blue-100 text-slate-900 border border-blue-300/80",
-          timeColor: "text-blue-800"
-        };
-      }
-      return {
-        bg: "bg-rose-50/90 hover:bg-rose-100 text-slate-900 border border-rose-200/70",
-        timeColor: "text-rose-800"
-      };
+      return HOURLY_BADGE_STYLES[hour] || HOURLY_BADGE_STYLES[19];
     }
 
     function renderCalendarSection() {
@@ -1129,8 +1127,6 @@
 
     // ==========================================
     // 월간보기 렌더링
-    // - PC/모바일 공통 요일 위 가운데 정렬 딥블루 배지 YYYY.MM 헤더 (달력과 함께 스와이프)
-    // - 일정 2개 기본/여백 없음, 3개 이상 월 전체 높이 자동 확장
     // ==========================================
     function renderMonthCalendarView() {
       const y = currentViewDate.getFullYear();
@@ -1249,10 +1245,6 @@
 
     // ==========================================
     // 일정보기 & My일정 렌더링
-    // - 왼쪽 날짜 박스 고정, 상단 배지 행은 우측 신청하기/정원마감 버튼 위쪽 끝까지 확장
-    // - 좌측(시간·예약자 + 코트 정보) / 우측(모집정원 배지) 배치
-    // - 코트 배지는 내용 길이만큼 배경을 감싸고 길 때만 말줄임(...)
-    // - 참가자 명단('참가자:' 접두사 제거, 2줄 기본 & 초과 시 카드 높이 확장)
     // ==========================================
     function renderScheduleListView(onlyMine = false) {
       const y = currentViewDate.getFullYear();
@@ -1331,7 +1323,6 @@
           </div>
 
           <div class="flex-1 min-w-0 space-y-2">
-            <!-- 상단 배지 행: 날짜 박스 오른쪽부터 신청하기/정원마감 버튼 위쪽 끝까지 확장, 모집정원 배지 우측 끝 정렬 -->
             <div class="flex items-center justify-between gap-1.5 flex-nowrap overflow-hidden w-full">
               <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-nowrap overflow-hidden">
                 <span class="inline-flex items-center px-2 py-1 bg-emerald-700 text-white rounded-lg text-[10px] sm:text-xs font-black leading-none whitespace-nowrap shrink-0">${escapeHtml(badge1Text)}</span>
@@ -1340,7 +1331,6 @@
               <span class="inline-flex items-center px-2 py-1 border rounded-lg text-[10px] sm:text-xs font-extrabold leading-none whitespace-nowrap shrink-0 ${badge3Style}">${escapeHtml(badge3Text)}</span>
             </div>
 
-            <!-- 하단 본문: 좌측 참가자 명단(2줄 기본, 초과 시 카드 높이 확장) + 우측 신청하기/정원마감 버튼 -->
             <div class="flex items-center justify-between gap-2.5 min-w-0">
               <div class="flex-1 min-w-0 space-y-1">
                 <div class="min-h-[2.75rem] sm:min-h-[3.1rem] text-[13px] sm:text-[15px] leading-snug flex flex-wrap items-center gap-x-1 gap-y-1">
@@ -1517,8 +1507,8 @@
           btn.type = "button";
           btn.onclick = () => selectModalEventTab(evt.id);
           btn.className = isActive
-            ? "px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-black text-xs shrink-0 cursor-pointer"
-            : "px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs shrink-0 cursor-pointer";
+            ? "px-3 py-1.5 rounded-xl bg-emerald-700 text-white border-2 border-emerald-800 shadow-sm font-black text-xs shrink-0 cursor-pointer"
+            : "px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-950 border-2 border-emerald-600/40 font-bold text-xs shrink-0 transition cursor-pointer";
           btn.innerText = `${formatHourLabel(evt.time)} · ${getEventCourtLabel(evt)}`;
           tabsEl.appendChild(btn);
         });
@@ -1536,6 +1526,21 @@
       const evt = dayEvents.find((e) => e.id === activeModalEventId) || dayEvents[0];
       if (!evt) return;
 
+      const currentIdx = Math.max(0, dayEvents.findIndex((e) => e.id === evt.id));
+      const hasMultipleEvents = dayEvents.length >= 2;
+      const dotsHtml = hasMultipleEvents
+        ? `<div class="flex items-center gap-1" aria-hidden="true">${dayEvents.map((item, idx) => `<span class="h-1.5 rounded-full transition-all ${idx === currentIdx ? "w-3.5 bg-emerald-700" : "w-1.5 bg-slate-300"}"></span>`).join("")}</div>`
+        : "";
+      const swipeBannerHtml = hasMultipleEvents
+        ? `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-[11px] font-extrabold text-emerald-950">
+             <span class="truncate">← 좌우로 밀어 일정 전환 →</span>
+             <div class="flex items-center gap-1.5 shrink-0">
+               ${dotsHtml}
+               <span class="text-[10px] font-black text-emerald-800">${currentIdx + 1} / ${dayEvents.length}</span>
+             </div>
+           </div>`
+        : "";
+
       const selectable = getSelectableAttendees(evt);
       const myMatches = evt.attendees.filter((a) => isMyAttendee(a));
 
@@ -1552,7 +1557,12 @@
         : `${evt.attendees.length}명 (정원 무제한)`;
       const courtText = getEventCourtLabel(evt);
       const hourLabel = formatHourLabel(evt.time);
-      const topBadgeText = `${hourLabel} · ${courtText} (${evt.attendees.length}/${evt.capacity > 0 ? evt.capacity : "∞"})`;
+      const hostTrimmed = (evt.host || "").trim();
+      const summaryHostBadgeText = hostTrimmed ? `${hourLabel} · ${hostTrimmed}` : hourLabel;
+      const summaryCapBadgeText = evt.capacity > 0 ? `${evt.attendees.length} / ${evt.capacity}명` : `${evt.attendees.length}명`;
+      const summaryCapBadgeStyle = isFull
+        ? "bg-rose-100 text-rose-800 border-rose-200"
+        : "bg-sky-100 text-sky-900 border-sky-200";
 
       let attendeesGridHtml = "";
       if (evt.attendees.length === 0) {
@@ -1648,21 +1658,22 @@
       `;
 
       bodyEl.innerHTML = `
+        ${swipeBannerHtml}
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-black truncate">${escapeHtml(topBadgeText)}</span>
-            ${isAdminMode ? `
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="openEditEventModal('${evt.id}')" class="px-2.5 py-1 bg-white hover:bg-emerald-50 text-emerald-950 border border-emerald-300 rounded-lg text-[11px] font-black transition cursor-pointer">일정 수정</button>
-                <button type="button" onclick="deleteEventById('${evt.id}')" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-black transition cursor-pointer">일정 취소</button>
-              </div>
-            ` : ""}
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-700 font-semibold">
-            ${evt.host ? `<span>예약자: <strong class="text-slate-900">${escapeHtml(evt.host)}</strong></span>` : ""}
-            <span>모집: <strong class="text-slate-900">${countText}</strong></span>
+          <div class="flex items-center justify-between gap-1.5 flex-nowrap overflow-hidden w-full">
+            <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-nowrap overflow-hidden">
+              <span class="inline-flex items-center px-2 py-1 bg-emerald-50 text-emerald-950 border border-emerald-200 rounded-lg text-[10px] sm:text-xs font-black leading-none whitespace-nowrap shrink-0">${escapeHtml(summaryHostBadgeText)}</span>
+              <span class="inline-flex items-center min-w-0 px-2 py-1 bg-amber-100 text-amber-950 border border-amber-200 rounded-lg text-[10px] sm:text-xs font-black leading-none overflow-hidden"><span class="truncate block">${escapeHtml(courtText)}</span></span>
+            </div>
+            <span class="inline-flex items-center px-2 py-1 border rounded-lg text-[10px] sm:text-xs font-extrabold leading-none whitespace-nowrap shrink-0 ${summaryCapBadgeStyle}">${escapeHtml(summaryCapBadgeText)}</span>
           </div>
           ${evt.note ? `<p class="text-xs text-slate-800 font-semibold pt-1 border-t border-slate-200/80">📌 ${escapeHtml(evt.note)}</p>` : ""}
+          ${isAdminMode ? `
+            <div class="flex items-center justify-end gap-1 pt-1 border-t border-slate-200/80">
+              <button type="button" onclick="openEditEventModal('${evt.id}')" class="px-2.5 py-1 bg-white hover:bg-emerald-50 text-emerald-950 border border-emerald-300 rounded-lg text-[11px] font-black transition cursor-pointer">일정 수정</button>
+              <button type="button" onclick="deleteEventById('${evt.id}')" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-black transition cursor-pointer">일정 취소</button>
+            </div>
+          ` : ""}
         </div>
 
         <div class="space-y-1.5">
@@ -1936,6 +1947,70 @@
         renderMonthCalendarView();
       }
     });
+  </script>
+
+  <!-- Firebase Realtime Database SDK(onValue) 실시간 리스너 & 탭 숨김 해제/재연결 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const app = initializeApp({ databaseURL: DB_BASE_URL });
+    const db = getDatabase(app);
+    const eventsRef = ref(db, "events");
+
+    let unsubscribeEvents = null;
+    let isFirstSnapshot = true;
+
+    function attachEventsListener(forceRenderOnNext = false) {
+      if (typeof unsubscribeEvents === "function") {
+        unsubscribeEvents();
+        unsubscribeEvents = null;
+      }
+
+      if (document.hidden) {
+        setSyncBadge("paused");
+        return;
+      }
+
+      setSyncBadge("syncing");
+      unsubscribeEvents = onValue(
+        eventsRef,
+        (snapshot) => {
+          const shouldForce = isFirstSnapshot || forceRenderOnNext;
+          isFirstSnapshot = false;
+          forceRenderOnNext = false;
+          applyRawEventsSnapshot(snapshot.val(), shouldForce);
+        },
+        async (error) => {
+          console.error("Firebase onValue 오류:", error);
+          setSyncBadge("error");
+          await syncFromFirebase(true);
+        }
+      );
+    }
+
+    function detachEventsListener() {
+      if (typeof unsubscribeEvents === "function") {
+        unsubscribeEvents();
+        unsubscribeEvents = null;
+      }
+      if (document.hidden) {
+        setSyncBadge("paused");
+      }
+    }
+
+    window.realtimeReconnectFn = () => attachEventsListener(true);
+    window.realtimeDisconnectFn = () => detachEventsListener();
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        detachEventsListener();
+      } else {
+        attachEventsListener(true);
+      }
+    });
+
+    attachEventsListener(true);
   </script>
 </body>
 </html>
