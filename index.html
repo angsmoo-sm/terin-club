@@ -127,19 +127,16 @@
 
         <div class="flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto min-w-0">
           <div class="inline-flex bg-slate-100 p-0.5 sm:p-1 rounded-xl border border-slate-200 shrink-0">
-            <button type="button" onclick="setViewMode('calendar')" id="btnModeCalendar" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs whitespace-nowrap cursor-pointer">월간보기</button>
-            <button type="button" onclick="setViewMode('list')" id="btnModeList" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap cursor-pointer">일정보기</button>
-            <button type="button" onclick="setViewMode('my')" id="btnModeMy" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer">
-              <span>내 신청</span>
+            <button type="button" onclick="setViewMode('calendar')" id="btnModeCalendar" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs whitespace-nowrap cursor-pointer">월간보기</button>
+            <button type="button" onclick="setViewMode('list')" id="btnModeList" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap cursor-pointer">일정보기</button>
+            <button type="button" onclick="setViewMode('my')" id="btnModeMy" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer">
+              <span>My일정</span>
               <span id="myEventsCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-black bg-emerald-700 text-white leading-tight">0</span>
             </button>
           </div>
 
-          <!-- 모바일: 내 신청과 오늘 사이 현재 조회 월(YYYY.MM) 표시 -->
-          <span id="mobileMonthIndicator" class="sm:hidden text-[11px] font-black text-slate-700 tracking-tight whitespace-nowrap shrink-0 px-0.5">2026.12</span>
-
           <!-- 모바일: 오늘 버튼 -->
-          <button type="button" onclick="goToday()" class="sm:hidden px-2.5 h-8 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold rounded-xl flex items-center justify-center border border-emerald-200 transition text-[11px] whitespace-nowrap shrink-0 cursor-pointer">오늘</button>
+          <button type="button" onclick="goToday()" class="sm:hidden px-3 h-8 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold rounded-xl flex items-center justify-center border border-emerald-200 transition text-[11px] whitespace-nowrap shrink-0 cursor-pointer">오늘</button>
 
           <!-- PC: < 오늘 > 화살표 포함 날짜 이동 컨트롤 -->
           <div class="hidden sm:flex items-center gap-1 shrink-0">
@@ -533,7 +530,6 @@
       const currentYM = fmtYM(now);
       document.getElementById("startMonthInput").value = currentYM;
       document.getElementById("endMonthInput").value = currentYM;
-      updateMobileMonthIndicator();
 
       await syncFromFirebase(true);
 
@@ -721,12 +717,8 @@
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     }
 
-    function updateMobileMonthIndicator() {
-      const indicator = document.getElementById("mobileMonthIndicator");
-      if (!indicator) return;
-      const y = currentViewDate.getFullYear();
-      const m = String(currentViewDate.getMonth() + 1).padStart(2, "0");
-      indicator.innerText = `${y}.${m}`;
+    function formatDotYearMonth(date) {
+      return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, "0")}`;
     }
 
     function updateMyEventsCountBadge() {
@@ -743,7 +735,6 @@
     }
 
     function refreshAll() {
-      updateMobileMonthIndicator();
       updateMyEventsCountBadge();
       renderCalendarSection();
       processStatsData();
@@ -991,8 +982,8 @@
 
     function setViewMode(mode) {
       currentViewMode = mode;
-      const activeCls = "px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs whitespace-nowrap cursor-pointer";
-      const inactiveCls = "px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap cursor-pointer";
+      const activeCls = "px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-white text-emerald-900 shadow-2xs whitespace-nowrap cursor-pointer";
+      const inactiveCls = "px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-700 hover:text-slate-950 whitespace-nowrap cursor-pointer";
 
       document.getElementById("btnModeCalendar").className = mode === "calendar" ? activeCls : inactiveCls;
       document.getElementById("btnModeList").className = mode === "list" ? activeCls : inactiveCls;
@@ -1137,7 +1128,9 @@
     }
 
     // ==========================================
-    // 월간보기 렌더링 (일정 2개 기본/여백 없음, 3개 이상 월 전체 높이 자동 확장)
+    // 월간보기 렌더링
+    // - PC/모바일 공통 요일 위 YYYY.MM 헤더 (다른 글씨보다 살짝 큰 크기, 달력과 함께 스와이프)
+    // - 일정 2개 기본/여백 없음, 3개 이상 월 전체 높이 자동 확장
     // ==========================================
     function renderMonthCalendarView() {
       const y = currentViewDate.getFullYear();
@@ -1145,6 +1138,13 @@
       document.getElementById("calendarTitle").innerText = `${y}년 ${m}월 테린선수촌 일정표`;
 
       const container = document.getElementById("calendarDisplayContainer");
+      container.innerHTML = "";
+
+      const monthBanner = document.createElement("div");
+      monthBanner.className = "flex items-center justify-between px-1 sm:px-1.5 pb-1.5 sm:pb-2";
+      monthBanner.innerHTML = `<span class="text-sm sm:text-lg font-black tracking-tight text-slate-900 leading-none">${formatDotYearMonth(currentViewDate)}</span>`;
+      container.appendChild(monthBanner);
+
       const grid = document.createElement("div");
       grid.className = "grid grid-cols-7 gap-0.5 sm:gap-2 text-center w-full";
 
@@ -1244,12 +1244,11 @@
         grid.appendChild(dayCell);
       }
 
-      container.innerHTML = "";
       container.appendChild(grid);
     }
 
     // ==========================================
-    // 일정보기 & 내 신청 렌더링
+    // 일정보기 & My일정 렌더링
     // - 왼쪽 날짜 박스 고정, 상단 배지 행은 우측 신청하기/정원마감 버튼 위쪽 끝까지 확장
     // - 좌측(시간·예약자 + 코트 정보) / 우측(모집정원 배지) 배치
     // - 코트 배지는 내용 길이만큼 배경을 감싸고 길 때만 말줄임(...)
@@ -1259,7 +1258,7 @@
       const y = currentViewDate.getFullYear();
       const m = currentViewDate.getMonth() + 1;
       document.getElementById("calendarTitle").innerText = onlyMine
-        ? `${y}년 ${m}월 내 신청 일정`
+        ? `${y}년 ${m}월 My일정`
         : `${y}년 ${m}월 테린선수촌 일정표`;
 
       const container = document.getElementById("calendarDisplayContainer");
