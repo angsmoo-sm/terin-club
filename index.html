@@ -29,6 +29,19 @@
     }]
   }">
 
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem("terin_club_theme_v1");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const isDark = savedTheme === "dark" || (savedTheme !== "light" && prefersDark);
+        if (isDark) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -37,6 +50,7 @@
       background: #f4f6f5;
       color: #0f172a;
       word-break: keep-all;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .surface-card {
       background: #ffffff;
@@ -60,9 +74,179 @@
     .slide-prev {
       animation: slideFromLeft 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+
+    /* 1초 스플래시 화면 (모바일/PC 공통, 이미지 잘림 방지) */
+    #appSplashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #062f24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 1;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    #appSplashScreen.splash-fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #appSplashScreen.splash-hidden {
+      display: none;
+    }
+    #appSplashImage {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 20px;
+    }
+
+    /* 다크모드 스타일 오버라이드 */
+    html.dark body {
+      background: #0b1120;
+      color: #f1f5f9;
+    }
+    html.dark .surface-card {
+      background: #111827;
+      border-color: #1f2937;
+      box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+    }
+    html.dark .bg-white {
+      background-color: #111827 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/80,
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/70 {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover {
+      background-color: #273549 !important;
+    }
+    html.dark .hover\:bg-emerald-50:hover,
+    html.dark .hover\:bg-emerald-50\/30:hover,
+    html.dark .hover\:bg-emerald-50\/60:hover {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/40,
+    html.dark .bg-emerald-50\/70,
+    html.dark .bg-emerald-50\/80 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+      color: #a7f3d0 !important;
+    }
+    html.dark .bg-amber-50,
+    html.dark .bg-amber-50\/50 {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+      color: #fde68a !important;
+    }
+    html.dark .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.22) !important;
+      color: #fde68a !important;
+    }
+    html.dark .bg-sky-50,
+    html.dark .bg-sky-50\/75 {
+      background-color: rgba(14, 165, 233, 0.16) !important;
+      color: #bae6fd !important;
+    }
+    html.dark .bg-sky-100 {
+      background-color: rgba(14, 165, 233, 0.24) !important;
+      color: #bae6fd !important;
+    }
+    html.dark .bg-rose-50 {
+      background-color: rgba(244, 63, 94, 0.16) !important;
+      color: #fecdd3 !important;
+    }
+    html.dark .bg-indigo-50,
+    html.dark .bg-indigo-50\/70,
+    html.dark .bg-teal-50,
+    html.dark .bg-teal-50\/75,
+    html.dark .bg-purple-50,
+    html.dark .bg-purple-50\/75,
+    html.dark .bg-violet-50\/70,
+    html.dark .bg-fuchsia-50\/70,
+    html.dark .bg-pink-50\/70,
+    html.dark .bg-orange-50\/75,
+    html.dark .bg-yellow-50\/75,
+    html.dark .bg-lime-50\/75,
+    html.dark .bg-cyan-50\/75,
+    html.dark .bg-blue-50,
+    html.dark .bg-blue-50\/75,
+    html.dark .bg-stone-50 {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/70,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .border-emerald-200,
+    html.dark .border-emerald-200\/80,
+    html.dark .border-emerald-300,
+    html.dark .border-blue-200,
+    html.dark .border-amber-200,
+    html.dark .border-sky-200,
+    html.dark .border-rose-200,
+    html.dark .border-rose-300 {
+      border-color: #475569 !important;
+    }
+    html.dark .text-slate-950,
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-700,
+    html.dark .text-slate-600,
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-emerald-950,
+    html.dark .text-emerald-900,
+    html.dark .text-emerald-800,
+    html.dark .text-emerald-700 {
+      color: #6ee7b7 !important;
+    }
+    html.dark .text-amber-950,
+    html.dark .text-amber-900,
+    html.dark .text-amber-800,
+    html.dark .text-amber-700 {
+      color: #fcd34d !important;
+    }
+    html.dark .text-sky-900,
+    html.dark .text-sky-700,
+    html.dark .text-blue-950,
+    html.dark .text-blue-700 {
+      color: #7dd3fc !important;
+    }
+    html.dark .text-rose-800,
+    html.dark .text-rose-700 {
+      color: #fda4af !important;
+    }
+    html.dark .text-rose-600 {
+      color: #fb7185 !important;
+    }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1f2937 !important;
+    }
   </style>
 </head>
 <body class="text-slate-900 min-h-screen p-2 sm:p-6 md:p-8 antialiased text-xs sm:text-base">
+  <!-- 1초 스플래시 화면 -->
+  <div id="appSplashScreen" aria-hidden="true">
+    <img id="appSplashImage" src="./og-thumbnail.png" alt="테린선수촌">
+  </div>
+
   <div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
 
     <!-- 상단 헤더 -->
@@ -83,6 +267,9 @@
 
       <!-- 우측 버튼 -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnThemeToggle" onclick="toggleThemeMode()" aria-label="다크모드 전환" class="w-9 h-9 sm:w-10 sm:h-10 bg-white/95 hover:bg-emerald-50 text-emerald-950 font-black rounded-xl text-sm sm:text-base border border-emerald-200/70 transition flex items-center justify-center shrink-0 cursor-pointer">
+          <span id="themeToggleIcon">🌙</span>
+        </button>
         <button type="button" id="btnAdminToggle" onclick="handleAdminButtonClick()" class="px-2.5 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-emerald-50 text-emerald-950 font-black rounded-xl text-[11px] sm:text-xs border border-emerald-200/70 transition flex items-center gap-1 cursor-pointer">
           <span>🔒</span><span id="btnAdminText">관리자 모드</span>
         </button>
@@ -377,6 +564,7 @@
     const ADMIN_PW = "1986";
     const STORAGE_OWNER_ID_KEY = "terin_club_owner_id_v1";
     const STORAGE_LAST_NAME_KEY = "terin_club_last_name_v1";
+    const STORAGE_THEME_KEY = "terin_club_theme_v1";
 
     const FIXED_SOLAR_HOLIDAYS = {
       "01-01": true,
@@ -459,6 +647,46 @@
     let browserHistoryStepDepth = 0;
     let realtimeReconnectFn = null;
     let realtimeDisconnectFn = null;
+
+    // ==========================================
+    // 다크모드 전환
+    // ==========================================
+    function syncThemeIcon() {
+      const iconEl = document.getElementById("themeToggleIcon");
+      if (!iconEl) return;
+      const isDark = document.documentElement.classList.contains("dark");
+      iconEl.innerText = isDark ? "☀️" : "🌙";
+    }
+
+    function applyThemeMode(isDark, persist = false) {
+      document.documentElement.classList.toggle("dark", Boolean(isDark));
+      syncThemeIcon();
+      if (persist) {
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, isDark ? "dark" : "light");
+        } catch (e) {}
+      }
+    }
+
+    function toggleThemeMode() {
+      const nextDark = !document.documentElement.classList.contains("dark");
+      applyThemeMode(nextDark, true);
+    }
+
+    // ==========================================
+    // 1초 스플래시 화면 제어
+    // ==========================================
+    function startSplashScreenTimer() {
+      const splashEl = document.getElementById("appSplashScreen");
+      if (!splashEl) return;
+
+      setTimeout(() => {
+        splashEl.classList.add("splash-fade-out");
+        setTimeout(() => {
+          splashEl.classList.add("splash-hidden");
+        }, 250);
+      }, 1000);
+    }
 
     // ==========================================
     // 이동 히스토리(역순 복귀, 월간보기 루트 종료, 비번 팝업 제외)
@@ -671,6 +899,8 @@
     // 초기화 및 실시간 동기화
     // ==========================================
     window.addEventListener("DOMContentLoaded", () => {
+      syncThemeIcon();
+      startSplashScreenTimer();
       ensureRootHistoryState();
       initClientIdentity();
       initMonthSwipe();
