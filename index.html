@@ -76,6 +76,9 @@
     }
 
     /* 다크모드 스타일 오버라이드 */
+    html.dark {
+      color-scheme: dark;
+    }
     html.dark body {
       background: #0b1120;
       color: #f1f5f9;
@@ -87,53 +90,69 @@
     }
     html.dark .bg-white {
       background-color: #111827 !important;
-      color: #f1f5f9 !important;
+      color: #f8fafc !important;
     }
     html.dark .bg-slate-50,
     html.dark .bg-slate-50\/80,
     html.dark .bg-slate-100,
     html.dark .bg-slate-100\/70 {
       background-color: #1e293b !important;
-      color: #e2e8f0 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark .bg-slate-200 {
+      background-color: #334155 !important;
+      color: #f8fafc !important;
     }
     html.dark .hover\:bg-slate-50:hover,
     html.dark .hover\:bg-slate-100:hover,
-    html.dark .hover\:bg-slate-200:hover {
-      background-color: #273549 !important;
+    html.dark .hover\:bg-slate-200:hover,
+    html.dark .hover\:bg-slate-300:hover {
+      background-color: #475569 !important;
+      color: #ffffff !important;
     }
     html.dark .hover\:bg-emerald-50:hover,
     html.dark .hover\:bg-emerald-50\/30:hover,
     html.dark .hover\:bg-emerald-50\/60:hover {
-      background-color: rgba(16, 185, 129, 0.14) !important;
+      background-color: rgba(16, 185, 129, 0.16) !important;
     }
     html.dark .bg-emerald-50,
     html.dark .bg-emerald-50\/40,
     html.dark .bg-emerald-50\/70,
     html.dark .bg-emerald-50\/80 {
-      background-color: rgba(16, 185, 129, 0.14) !important;
+      background-color: rgba(16, 185, 129, 0.16) !important;
       color: #a7f3d0 !important;
+    }
+    html.dark .bg-emerald-100,
+    html.dark .hover\:bg-emerald-100:hover,
+    html.dark .hover\:bg-emerald-100\/70:hover {
+      background-color: rgba(16, 185, 129, 0.24) !important;
+      color: #d1fae5 !important;
     }
     html.dark .bg-amber-50,
     html.dark .bg-amber-50\/50 {
-      background-color: rgba(245, 158, 11, 0.14) !important;
+      background-color: rgba(245, 158, 11, 0.15) !important;
       color: #fde68a !important;
     }
     html.dark .bg-amber-100 {
-      background-color: rgba(245, 158, 11, 0.22) !important;
-      color: #fde68a !important;
+      background-color: rgba(245, 158, 11, 0.24) !important;
+      color: #fef08a !important;
     }
     html.dark .bg-sky-50,
     html.dark .bg-sky-50\/75 {
-      background-color: rgba(14, 165, 233, 0.16) !important;
+      background-color: rgba(14, 165, 233, 0.18) !important;
       color: #bae6fd !important;
     }
     html.dark .bg-sky-100 {
-      background-color: rgba(14, 165, 233, 0.24) !important;
-      color: #bae6fd !important;
+      background-color: rgba(14, 165, 233, 0.26) !important;
+      color: #e0f2fe !important;
     }
     html.dark .bg-rose-50 {
-      background-color: rgba(244, 63, 94, 0.16) !important;
+      background-color: rgba(244, 63, 94, 0.18) !important;
       color: #fecdd3 !important;
+    }
+    html.dark .bg-rose-100 {
+      background-color: rgba(244, 63, 94, 0.26) !important;
+      color: #ffe4e6 !important;
     }
     html.dark .bg-indigo-50,
     html.dark .bg-indigo-50\/70,
@@ -152,7 +171,7 @@
     html.dark .bg-blue-50\/75,
     html.dark .bg-stone-50 {
       background-color: #1e293b !important;
-      color: #f1f5f9 !important;
+      color: #f8fafc !important;
     }
     html.dark .border-slate-100,
     html.dark .border-slate-200,
@@ -177,7 +196,9 @@
       color: #f8fafc !important;
     }
     html.dark .text-slate-700,
-    html.dark .text-slate-600,
+    html.dark .text-slate-600 {
+      color: #e2e8f0 !important;
+    }
     html.dark .text-slate-500,
     html.dark .text-slate-400 {
       color: #cbd5e1 !important;
@@ -200,12 +221,37 @@
     html.dark .text-blue-700 {
       color: #7dd3fc !important;
     }
+    html.dark .text-indigo-900,
+    html.dark .text-indigo-700,
+    html.dark .text-violet-700,
+    html.dark .text-purple-700,
+    html.dark .text-fuchsia-700,
+    html.dark .text-pink-700,
+    html.dark .text-orange-700,
+    html.dark .text-yellow-700,
+    html.dark .text-lime-700,
+    html.dark .text-teal-700,
+    html.dark .text-cyan-700,
+    html.dark .text-stone-700 {
+      color: #e2e8f0 !important;
+    }
     html.dark .text-rose-800,
     html.dark .text-rose-700 {
       color: #fda4af !important;
     }
     html.dark .text-rose-600 {
       color: #fb7185 !important;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #94a3b8 !important;
     }
     html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
       border-color: #1f2937 !important;
@@ -1587,7 +1633,7 @@
           const courtText = getEventCourtLabel(evt);
           const hourLabel = formatHourLabel(evt.time);
           const mobileCompact = formatMobileCompactLabel(evt);
-          const mineBadge = isMyEvent(evt) ? " ring-1 ring-emerald-600/60" : "";
+          const mineBadge = isMyEvent(evt) ? " ring-1 ring-emerald-500/80" : "";
 
           eventsHTML += `<div class="shrink-0 h-[17px] sm:h-[21px] ${style.bg}${mineBadge} px-1 sm:px-1.5 rounded-md text-[10px] sm:text-[11px] leading-none font-extrabold flex items-center overflow-hidden transition">
             <div class="sm:hidden truncate w-full">
@@ -1609,7 +1655,7 @@
     }
 
     // ==========================================
-    // 일정보기 & My일정 렌더링
+    // 일정보기 & My일정 렌더링 (오늘 날짜 자동 이동)
     // ==========================================
     function renderScheduleListView(onlyMine = false) {
       const y = currentViewDate.getFullYear();
@@ -1642,6 +1688,7 @@
       listWrapper.className = "space-y-2.5 max-h-[540px] overflow-y-auto pr-1";
       const weekDays = ["일", "월", "화", "수", "목", "금", "토"];
       const todayStr = getTodayDateStr();
+      let todayTargetItem = null;
 
       filtered.forEach((evt) => {
         const [gY, gM, gD] = evt.date.split("-").map(Number);
@@ -1681,6 +1728,10 @@
         item.onclick = () => openDetailModal(evt.date, evt.id);
         item.className = `p-3 sm:p-4 bg-white hover:bg-emerald-50/30 ${isToday ? "border-2 border-emerald-700" : "border border-slate-200"} rounded-xl sm:rounded-2xl flex items-start gap-2.5 sm:gap-3 transition cursor-pointer`;
 
+        if (!todayTargetItem && evt.date >= todayStr) {
+          todayTargetItem = item;
+        }
+
         item.innerHTML = `
           <div class="w-10 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center text-slate-900 shrink-0 mt-0.5">
             <span class="text-[10px] font-extrabold text-slate-600 leading-tight">${weekDays[dateObj.getDay()]}</span>
@@ -1714,6 +1765,12 @@
       });
 
       container.appendChild(listWrapper);
+
+      if (todayTargetItem) {
+        requestAnimationFrame(() => {
+          listWrapper.scrollTop = Math.max(0, todayTargetItem.offsetTop - listWrapper.offsetTop);
+        });
+      }
     }
 
     // ==========================================
