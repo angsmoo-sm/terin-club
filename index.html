@@ -256,6 +256,19 @@
     html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
       border-color: #1f2937 !important;
     }
+
+    /* 다크모드 관리자 모드 버튼/배지 명시적 고대비 오버라이드 */
+    html.dark #adminBadge {
+      background-color: #fde68a !important;
+      color: #451a03 !important;
+      border: 1px solid #f59e0b !important;
+    }
+    html.dark #btnAdminToggle.admin-active,
+    html.dark #btnAdminToggle.admin-active:hover {
+      background-color: #fcd34d !important;
+      color: #451a03 !important;
+      border-color: #f59e0b !important;
+    }
   </style>
 </head>
 <body class="text-slate-900 min-h-screen p-2 sm:p-6 md:p-8 antialiased text-xs sm:text-base">
@@ -571,6 +584,22 @@
     </div>
   </div>
 
+  <!-- [모달 6] [이름] 참석 상세 현황 팝업 -->
+  <div id="memberDetailModal" data-modal-backdrop onclick="if(event.target===this) closeMemberDetailModal()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-2xs flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-3 max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2 shrink-0">
+        <h3 id="memberDetailTitle" class="text-base sm:text-lg font-black text-slate-900 truncate">참석 상세 현황</h3>
+        <button type="button" onclick="closeMemberDetailModal()" aria-label="닫기" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+      </div>
+
+      <div id="memberDetailBody" class="space-y-3 overflow-y-auto pl-1 pr-1 pb-1 flex-1 min-h-0 touch-pan-y"></div>
+
+      <div class="flex gap-2 pt-2 border-t border-slate-100 shrink-0 bg-white">
+        <button type="button" onclick="closeMemberDetailModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs sm:text-sm transition cursor-pointer">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DB_BASE_URL = "https://terin-club-default-rtdb.asia-southeast1.firebasedatabase.app";
     const ADMIN_PW = "1986";
@@ -637,7 +666,8 @@
       "customDialogModal",
       "eventFormModal",
       "adminDateActionModal",
-      "eventDetailModal"
+      "eventDetailModal",
+      "memberDetailModal"
     ];
 
     let clientOwnerId = "";
@@ -651,6 +681,7 @@
     let currentViewDate = new Date();
     let activeModalDateStr = null;
     let activeModalEventId = null;
+    let activeMemberDetailName = null;
     let selectedAttendeeId = null;
     let editingAttendeeTarget = null;
     let isSubmitting = false;
@@ -758,6 +789,8 @@
         selectedAttendeeId = null;
         editingAttendeeTarget = null;
         autoFilledJoinNameBackup = "";
+      } else if (id === "memberDetailModal") {
+        activeMemberDetailName = null;
       }
       modalEl.classList.add("hidden");
       modalEl.style.zIndex = "";
@@ -1078,6 +1111,9 @@
         if (activeModalDateStr && activeId !== "joinNameInput" && activeId !== "inlineEditNameInput") {
           renderDetailModalContent();
         }
+        if (activeMemberDetailName) {
+          renderMemberDetailModalContent(activeMemberDetailName);
+        }
       }
     }
 
@@ -1172,7 +1208,7 @@
         badge.classList.remove("hidden");
         panel.classList.remove("hidden");
         btnText.innerText = "관리자 종료";
-        btnToggle.className = "px-2.5 sm:px-4 py-2 sm:py-2.5 bg-amber-300 hover:bg-amber-200 text-amber-950 font-black rounded-xl text-[11px] sm:text-xs border border-amber-400 transition flex items-center gap-1 cursor-pointer";
+        btnToggle.className = "admin-active px-2.5 sm:px-4 py-2 sm:py-2.5 bg-amber-300 hover:bg-amber-200 text-amber-950 font-black rounded-xl text-[11px] sm:text-xs border border-amber-400 transition flex items-center gap-1 cursor-pointer";
       } else {
         badge.classList.add("hidden");
         panel.classList.add("hidden");
@@ -2281,6 +2317,138 @@
     }
 
     // ==========================================
+    // [이름] 참석 상세 현황 팝업
+    // ==========================================
+    function openMemberDetailModal(memberName) {
+      const cleanName = String(memberName || "").trim();
+      if (!cleanName) return;
+      activeMemberDetailName = cleanName;
+      renderMemberDetailModalContent(cleanName);
+      openTrackedModal(document.getElementById("memberDetailModal"));
+    }
+
+    function closeMemberDetailModal() {
+      closeTrackedModal(document.getElementById("memberDetailModal"));
+    }
+
+    function renderMemberDetailModalContent(memberName) {
+      const titleEl = document.getElementById("memberDetailTitle");
+      const bodyEl = document.getElementById("memberDetailBody");
+      if (!titleEl || !bodyEl) return;
+
+      titleEl.innerText = `${memberName} 참석 상세 현황`;
+
+      const startYM = document.getElementById("startMonthInput")?.value || "";
+      const endYM = document.getElementById("endMonthInput")?.value || "";
+      const periodText = startYM && endYM
+        ? (startYM === endYM ? startYM : `${startYM} ~ ${endYM}`)
+        : (startYM || endYM || "전체 기간");
+
+      const filteredEvents = allEvents
+        .filter((evt) => {
+          const ym = evt.date.substring(0, 7);
+          if (startYM && ym < startYM) return false;
+          if (endYM && ym > endYM) return false;
+          return true;
+        })
+        .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+      const totalPeriodEvents = filteredEvents.length;
+      const attendedEvents = filteredEvents.filter((evt) =>
+        Array.isArray(evt.attendees) && evt.attendees.some((a) => a.name.trim() === memberName)
+      );
+      const attendedCount = attendedEvents.length;
+      const attendanceRate = totalPeriodEvents > 0
+        ? ((attendedCount / totalPeriodEvents) * 100).toFixed(1)
+        : "0.0";
+
+      const weekDays = ["일", "월", "화", "수", "목", "금", "토"];
+      const listHtml = attendedEvents.length === 0
+        ? `<div class="p-4 text-center text-slate-600 text-xs font-semibold bg-slate-50 rounded-xl border border-dashed border-slate-300">
+             조회 기간 내 ${escapeHtml(memberName)} 님의 참석 일정이 없습니다.
+           </div>`
+        : attendedEvents.map((evt) => {
+            const [gY, gM, gD] = evt.date.split("-").map(Number);
+            const dateObj = new Date(gY, gM - 1, gD);
+            const isFull = evt.capacity > 0 && evt.attendees.length >= evt.capacity;
+
+            const hourLabel = formatHourLabel(evt.time);
+            const hostTrimmed = (evt.host || "").trim();
+            const badge1Text = hostTrimmed ? `${hourLabel} · ${hostTrimmed}` : hourLabel;
+            const badge2Text = getEventCourtLabel(evt);
+            const badge3Text = evt.capacity > 0 ? `${evt.attendees.length} / ${evt.capacity}명` : `${evt.attendees.length}명`;
+            const badge3Style = isFull
+              ? "bg-rose-100 text-rose-800 border-rose-200"
+              : "bg-sky-100 text-sky-900 border-sky-200";
+
+            const attendeesHtml = evt.attendees
+              .map((a) => {
+                const isTarget = a.name.trim() === memberName;
+                if (isTarget) {
+                  return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-950 font-extrabold">${escapeHtml(a.name)}</span>`;
+                }
+                return `<span class="text-slate-800 font-bold">${escapeHtml(a.name)}</span>`;
+              })
+              .join(`<span class="text-slate-400 font-semibold">, </span>`);
+
+            return `
+              <div class="p-3 sm:p-4 bg-white border border-slate-200 rounded-xl sm:rounded-2xl flex items-start gap-2.5 sm:gap-3">
+                <div class="w-10 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center text-slate-900 shrink-0 mt-0.5">
+                  <span class="text-[10px] font-extrabold text-slate-600 leading-tight">${weekDays[dateObj.getDay()]}</span>
+                  <span class="text-sm sm:text-base font-black text-slate-900 leading-tight">${dateObj.getDate()}</span>
+                </div>
+
+                <div class="flex-1 min-w-0 space-y-2">
+                  <div class="flex items-center justify-between gap-1.5 flex-nowrap overflow-hidden w-full">
+                    <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-nowrap overflow-hidden">
+                      <span class="inline-flex items-center px-2 py-1 bg-emerald-700 text-white rounded-lg text-[10px] sm:text-xs font-black leading-none whitespace-nowrap shrink-0">${escapeHtml(badge1Text)}</span>
+                      <span class="inline-flex items-center min-w-0 px-2 py-1 bg-amber-100 text-amber-950 border border-amber-200 rounded-lg text-[10px] sm:text-xs font-black leading-none overflow-hidden"><span class="truncate block">${escapeHtml(badge2Text)}</span></span>
+                    </div>
+                    <span class="inline-flex items-center px-2 py-1 border rounded-lg text-[10px] sm:text-xs font-extrabold leading-none whitespace-nowrap shrink-0 ${badge3Style}">${escapeHtml(badge3Text)}</span>
+                  </div>
+
+                  <div class="space-y-1">
+                    <div class="text-[13px] sm:text-[15px] leading-snug flex flex-wrap items-center gap-x-1 gap-y-1">
+                      ${attendeesHtml}
+                    </div>
+                    ${evt.note ? `<p class="text-[11px] text-slate-500 font-semibold leading-snug">📌 ${escapeHtml(evt.note)}</p>` : ""}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      bodyEl.innerHTML = `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold text-slate-700">
+            <span>조회 기간</span>
+            <span class="text-slate-900 font-black">${escapeHtml(periodText)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/80">
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-600">참석 횟수</p>
+              <p class="text-base sm:text-lg font-black text-emerald-800 mt-0.5">${attendedCount}회</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-600">출석률</p>
+              <p class="text-base sm:text-lg font-black text-slate-900 mt-0.5">${attendanceRate}% <span class="text-[11px] font-bold text-slate-500">(${attendedCount}/${totalPeriodEvents})</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-slate-800">참석 일정</span>
+            <span class="text-[11px] font-extrabold text-emerald-800">${attendedCount}건</span>
+          </div>
+          <div class="space-y-2">
+            ${listHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
     // 통계 집계 및 표 렌더링
     // ==========================================
     function processStatsData() {
@@ -2340,9 +2508,9 @@
         else if (idx === 1) { badgeHtml = '<span class="text-lg sm:text-2xl">🥈</span>'; }
         else if (idx === 2) { badgeHtml = '<span class="text-lg sm:text-2xl">🥉</span>'; }
 
-        tbody.innerHTML += `<tr class="${rowBg} transition-colors duration-150">
+        tbody.innerHTML += `<tr onclick="openMemberDetailModal(${JSON.stringify(name)})" class="${rowBg} transition-colors duration-150 cursor-pointer">
           <td class="p-2.5 sm:p-4 text-center">${badgeHtml}</td>
-          <td class="p-2.5 sm:p-4 font-extrabold text-slate-950 text-xs sm:text-base">${escapeHtml(name)}</td>
+          <td class="p-2.5 sm:p-4 font-extrabold text-slate-950 text-xs sm:text-base underline decoration-emerald-600/40 underline-offset-4">${escapeHtml(name)}</td>
           <td class="p-2.5 sm:p-4 text-center"><span class="inline-block px-2.5 py-1 bg-slate-100 text-slate-800 rounded-lg text-[10px] sm:text-xs font-bold border border-slate-200">${data.lastDate}</span></td>
           <td class="p-2.5 sm:p-4 font-black text-emerald-800 text-right pr-4 sm:pr-8 text-xs sm:text-base">${data.count}<span class="text-[10px] sm:text-xs font-bold text-slate-600 ml-1">회</span></td>
         </tr>`;
