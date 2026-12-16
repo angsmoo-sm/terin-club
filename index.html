@@ -2508,12 +2508,18 @@
         else if (idx === 1) { badgeHtml = '<span class="text-lg sm:text-2xl">🥈</span>'; }
         else if (idx === 2) { badgeHtml = '<span class="text-lg sm:text-2xl">🥉</span>'; }
 
-        tbody.innerHTML += `<tr onclick="openMemberDetailModal(${JSON.stringify(name)})" class="${rowBg} transition-colors duration-150 cursor-pointer">
+        const tr = document.createElement("tr");
+        tr.className = `${rowBg} transition-colors duration-150 cursor-pointer`;
+        tr.addEventListener("click", () => openMemberDetailModal(name));
+
+        tr.innerHTML = `
           <td class="p-2.5 sm:p-4 text-center">${badgeHtml}</td>
-          <td class="p-2.5 sm:p-4 font-extrabold text-slate-950 text-xs sm:text-base underline decoration-emerald-600/40 underline-offset-4">${escapeHtml(name)}</td>
+          <td class="p-2.5 sm:p-4 font-extrabold text-slate-950 text-xs sm:text-base">${escapeHtml(name)}</td>
           <td class="p-2.5 sm:p-4 text-center"><span class="inline-block px-2.5 py-1 bg-slate-100 text-slate-800 rounded-lg text-[10px] sm:text-xs font-bold border border-slate-200">${data.lastDate}</span></td>
           <td class="p-2.5 sm:p-4 font-black text-emerald-800 text-right pr-4 sm:pr-8 text-xs sm:text-base">${data.count}<span class="text-[10px] sm:text-xs font-bold text-slate-600 ml-1">회</span></td>
-        </tr>`;
+        `;
+
+        tbody.appendChild(tr);
       });
     }
 
