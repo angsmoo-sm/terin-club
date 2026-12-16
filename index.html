@@ -51,7 +51,36 @@
       color: #0f172a;
       word-break: keep-all;
       transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
+
+    /* 입력창과 버튼, 클릭/스와이프 인터랙션 요소 예외 처리 */
+    input,
+    textarea,
+    select,
+    [contenteditable="true"] {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    button,
+    [role="button"],
+    a,
+    #calendarCardSection,
+    #calendarDisplayContainer,
+    #attendeeTableBody tr,
+    #modalEventDetailBody,
+    #memberDetailBody {
+      -webkit-touch-callout: none;
+    }
+
     .surface-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -690,6 +719,14 @@
     let browserHistoryStepDepth = 0;
     let realtimeReconnectFn = null;
     let realtimeDisconnectFn = null;
+
+    // 입력창을 제외한 일반 영역의 길게 누르기 메뉴 차단
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target.closest("input, textarea, select, [contenteditable='true']")) {
+        return;
+      }
+      e.preventDefault();
+    });
 
     // ==========================================
     // 다크모드 전환
