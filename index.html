@@ -1630,7 +1630,7 @@
 
       ["일", "월", "화", "수", "목", "금", "토"].forEach((day, idx) => {
         const h = document.createElement("div");
-        h.className = `font-black text-[11px] sm:text-sm py-1 sm:py-1.5 ${idx === 0 ? "text-rose-600" : idx === 6 ? "text-blue-700" : "text-slate-800"}`;
+        h.className = `font-bold text-[11px] sm:text-sm py-1 sm:py-1.5 ${idx === 0 ? "text-rose-600" : idx === 6 ? "text-blue-700" : "text-slate-800"}`;
         h.innerText = day;
         grid.appendChild(h);
       });
@@ -1696,7 +1696,7 @@
         }
 
         const cellHTML = `<div class="flex items-center justify-between leading-none shrink-0">
-          <span class="font-black text-[11px] sm:text-sm ${numColor}">${d}</span>
+          <span class="font-semibold text-[10px] sm:text-sm ${numColor}">${d}</span>
         </div>`;
 
         let eventsHTML = `<div class="flex flex-col gap-[5px] sm:gap-1 w-full">`;
@@ -1710,7 +1710,7 @@
 
           eventsHTML += `<div class="shrink-0 w-[88%] mx-auto sm:w-full h-[17px] sm:h-[21px] ${style.bg}${mineBadge} px-0.5 sm:px-1.5 rounded-md text-[10px] sm:text-[11px] leading-none font-extrabold flex items-center transition">
             <div class="sm:hidden flex items-center justify-center leading-none h-full whitespace-nowrap tracking-tight tabular-nums text-center w-full">
-              <span class="block leading-[1] translate-y-[1px] font-black ${style.timeColor}">${escapeHtml(mobileCompact)}</span>
+              <span class="block leading-[1] translate-y-[1px] font-bold ${style.timeColor}">${escapeHtml(mobileCompact)}</span>
             </div>
             <div class="hidden sm:flex items-center justify-between gap-1 w-full">
               <span class="truncate"><span class="font-black ${style.timeColor}">${escapeHtml(hourLabel)}</span> <span class="text-slate-500 font-bold">/</span> <span class="text-slate-900 font-black">${escapeHtml(courtText)}</span></span>
