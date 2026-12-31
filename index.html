@@ -1655,7 +1655,7 @@
       const effectiveRows = Math.max(2, maxEventsInMonth);
       const isMobile = window.innerWidth < 640;
       const cellMinHeight = isMobile
-        ? (20 + effectiveRows * 19 + 4)
+        ? (16 + effectiveRows * 17 + (effectiveRows - 1) * 5 + 4)
         : (26 + effectiveRows * 24 + 6);
 
       for (let i = 0; i < firstDay; i++) {
@@ -1699,7 +1699,7 @@
           <span class="font-black text-[11px] sm:text-sm ${numColor}">${d}</span>
         </div>`;
 
-        let eventsHTML = `<div class="flex flex-col gap-[2px] sm:gap-1 w-full">`;
+        let eventsHTML = `<div class="flex flex-col gap-[5px] sm:gap-1 w-full">`;
         dayEvents.forEach((evt) => {
           const style = getTimeBadgeStyle(evt.time);
           const countText = evt.capacity > 0 ? `${evt.attendees.length}/${evt.capacity}명` : `${evt.attendees.length}명`;
